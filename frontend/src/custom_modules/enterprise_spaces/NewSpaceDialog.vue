@@ -55,7 +55,18 @@
             v-else-if="!entreprises.length"
             class="px-4 py-6 text-center text-sm text-ink-gray-5"
           >
-            No unlinked ERPNext entreprises found.
+            <p>
+              Empty — no unlinked ERPNext entreprises found.
+            </p>
+            <p class="mt-1 text-xs text-ink-gray-4">
+              Enterprises can only be created through the Entreprise DocType in ERPNext.
+            </p>
+            <a
+              href="/app/entreprise/new-entreprise-1"
+              class="mt-3 inline-block rounded border border-outline-gray-2 px-3 py-1 text-xs font-medium text-ink-gray-8 hover:bg-surface-gray-2"
+            >
+              + Create Entreprise in ERPNext
+            </a>
           </div>
           <button
             v-for="ent in entreprises"
