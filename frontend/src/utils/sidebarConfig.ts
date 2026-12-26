@@ -228,6 +228,13 @@ function getCompleteSidebar(): SidebarConfig {
       icon: 'lucide-layout-dashboard',
     },
     {
+      label: t`Cabinet & Documents`,
+      name: 'cabinet',
+      route: '/cabinet',
+      icon: 'lucide-folder-lock',
+      hidden: () => !window.frappe.boot?.books?.active_space_slug,
+    },
+    {
       label: t`Sales`,
       name: 'sales',
       icon: 'lucide-credit-card',

@@ -150,6 +150,15 @@ export default defineComponent({
       const books = boot.books!;
       const inSpaceRoute = window.location.pathname.startsWith('/books/s/');
       if (!inSpaceRoute && books.enterprise_spaces) {
+        const info = books.enterprise_spaces;
+        if (
+          info.is_enterprise_client &&
+          info.accessible_space_count === 1 &&
+          info.default_space_url
+        ) {
+          window.location.replace(info.default_space_url);
+          return;
+        }
         this.showSpacesHub = true;
         this.loading = false;
         return;
@@ -184,7 +193,7 @@ export default defineComponent({
         ...singles.map((name) => getFrappeDoc(name, name)),
         loadCompany(books.company),
       ]);
-      this.needsSetup = !fyo.singles.AccountingSettings?.setup_complete;
+      this.needsSetup = !inSpaceRoute && !fyo.singles.AccountingSettings?.setup_complete;
       this.canSetUp = fyo.can(ModelNameEnum.SetupWizard, 'write');
       if (!this.needsSetup) {
         this.searcher = new Search(fyo);

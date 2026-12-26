@@ -209,9 +209,13 @@ def get_active_space_bootinfo(user: str | None = None) -> dict:
 			as_dict=True,
 		)
 	accessible = get_accessible_space_names(user)
+	default_space_url = None
+	if len(accessible) == 1:
+		default_space_url = frappe.db.get_value("Books Space", accessible[0], "portal_url")
 	return {
 		"active_space": space,
 		"accessible_space_count": len(accessible),
+		"default_space_url": default_space_url,
 		"is_firm_manager": is_firm_manager(user),
 		"is_enterprise_client": CLIENT_ROLE in frappe.get_roles(user) and not is_firm_manager(user),
 	}

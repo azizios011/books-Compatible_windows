@@ -42,6 +42,11 @@ export function getAppMenuItems(openShortcuts?: () => void): DropdownOptions {
           submenu: getThemeItems(),
         },
         {
+          label: t`Enterprise Spaces`,
+          icon: 'lucide-arrow-left',
+          onClick: () => window.location.assign('/books'),
+        },
+        {
           label: t`Apps`,
           icon: 'lucide-layout-grid',
           onClick: () => window.location.assign('/apps'),

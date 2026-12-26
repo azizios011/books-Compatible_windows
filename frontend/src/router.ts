@@ -1,3 +1,4 @@
+import CabinetPage from 'src/custom_modules/enterprise_spaces/CabinetPage.vue';
 import ChartOfAccounts from 'src/pages/ChartOfAccounts.vue';
 import CommonForm from 'src/pages/CommonForm/CommonForm.vue';
 import Dashboard from 'src/pages/Dashboard/Dashboard.vue';
@@ -35,6 +36,12 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: Dashboard,
+  },
+  {
+    path: '/cabinet',
+    name: 'Cabinet',
+    meta: { desktopOnly: true },
+    component: CabinetPage,
   },
   {
     path: '/get-started',
@@ -176,7 +183,12 @@ function parseFilters(filters: unknown): unknown[] {
 
 const router = createRouter({
   routes,
-  history: createWebHistory(import.meta.env.VITE_ROUTER_BASE || '/'),
+  history: createWebHistory(
+    (() => {
+      const m = window.location.pathname.match(/^\/books\/s\/([^/]+)/);
+      return m ? `/books/s/${m[1]}/` : import.meta.env.VITE_ROUTER_BASE || '/';
+    })()
+  ),
 });
 
 router.beforeEach((to, from) => {

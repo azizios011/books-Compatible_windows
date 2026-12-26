@@ -32,6 +32,11 @@ def extend_bootinfo(bootinfo) -> None:
 
 	# If the request arrived on /books/s/<space_slug>/..., bind that space for the session.
 	requested_slug = (frappe.form_dict or {}).get("space_slug")
+	if not requested_slug and getattr(frappe, "request", None):
+		path = getattr(frappe.request, "path", "") or ""
+		if path.startswith("/books/s/"):
+			parts = path[len("/books/s/"):].split("/", 1)
+			requested_slug = parts[0] or None
 	if requested_slug and frappe.session.user != "Guest":
 		try:
 			set_active_space(requested_slug)

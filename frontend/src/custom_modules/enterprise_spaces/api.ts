@@ -59,3 +59,28 @@ export function removeSpaceUser(space_slug: string, user: string) {
     user,
   });
 }
+
+export function getFirmSummary(space_slug: string) {
+  return call<import('./types').FirmSummaryResponse>(`${BASE}.get_firm_summary`, {
+    space_slug,
+  });
+}
+
+export function listEntrepriseDocuments(space_slug: string) {
+  return call<import('./types').EntrepriseDocumentRow[]>(
+    `${BASE}.list_entreprise_documents`,
+    { space_slug }
+  );
+}
+
+export function uploadEntrepriseDocument(payload: {
+  space_slug: string;
+  file_url: string;
+  type_document?: string;
+  libelle?: string;
+}) {
+  return call<import('./types').EntrepriseDocumentRow>(
+    `${BASE}.upload_entreprise_document`,
+    payload
+  );
+}
