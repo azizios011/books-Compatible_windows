@@ -21,13 +21,15 @@ add_to_apps_screen = [
 		"logo": app_icon_url,
 		"title": app_icon_title,
 		"route": app_icon_route,
-		"has_permission": "frappe_books.permissions.has_app_permission",
+		"has_permission": "frappe_books.custom_modules.enterprise_spaces.boot.has_books_access",
 		"sequence_id": 10,
 	}
 ]
 
 website_route_rules = [
 	{"from_route": "/books/sw.js", "to_route": "books-service-worker"},
+	{"from_route": "/books/s/<space_slug>/<path:app_path>", "to_route": "books"},
+	{"from_route": "/books/s/<space_slug>", "to_route": "books"},
 	{"from_route": "/books/<path:app_path>", "to_route": "books"},
 ]
 
@@ -35,7 +37,10 @@ page_renderer = ["frappe_books.pwa.ServiceWorkerPage"]
 # A fresh site opens the Books setup wizard, which completes Frappe's setup too.
 setup_wizard_url = "/books"
 
-extend_bootinfo = "frappe_books.boot.extend_bootinfo"
+extend_bootinfo = [
+	"frappe_books.boot.extend_bootinfo",
+	"frappe_books.custom_modules.enterprise_spaces.boot.extend_bootinfo",
+]
 
 jinja = {
 	"methods": [
@@ -50,7 +55,19 @@ jinja = {
 
 # The search palette's index; a new site builds it now, not at Frappe's next three-hourly check.
 sqlite_search = ["frappe_books.search.BooksSearch"]
-after_install = ["frappe_books.setup.bootstrap", "frappe_books.search.build_search_index"]
+after_install = [
+	"frappe_books.setup.bootstrap",
+	"frappe_books.search.build_search_index",
+	"frappe_books.custom_modules.enterprise_spaces.setup.after_migrate",
+]
+after_migrate = ["frappe_books.custom_modules.enterprise_spaces.setup.after_migrate"]
+
+permission_query_conditions = {
+	"Books Space": "frappe_books.custom_modules.enterprise_spaces.context.space_permission_query_conditions",
+}
+has_permission = {
+	"Books Space": "frappe_books.custom_modules.enterprise_spaces.context.space_has_permission",
+}
 before_tests = [
 	"frappe_books.setup.before_tests",
 	"frappe_books.tests.accounting.enable_features",

@@ -260,6 +260,8 @@ declare global {
           charts_of_accounts: ChartOfAccounts[];
           indian_states: Record<string, string>;
           print_style: string;
+          active_space_slug?: string | null;
+          enterprise_spaces?: import('src/custom_modules/enterprise_spaces/types').EnterpriseSpacesBootInfo;
         };
         app_data?: { app_name: string; app_logo_url?: string | null }[];
         docs?: { doctype: string; name: string; symbol?: string | null }[];

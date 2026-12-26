@@ -30,6 +30,7 @@
           :primary-action="{ label: t`Try again`, onClick: () => initialize() }"
         />
       </div>
+      <EnterpriseSpacesHub v-else-if="showSpacesHub" />
       <SetupWizard v-else-if="needsSetup" @setup-complete="reload" />
       <MobileDesk v-else-if="isMobile" />
       <Desk v-else class="flex-1" />
@@ -46,6 +47,7 @@ import { ModelNameEnum } from 'models/types';
 import DialogSheet from 'src/mobile/DialogSheet.vue';
 import MobileDesk from 'src/mobile/MobileDesk.vue';
 import Desk from 'src/pages/Desk.vue';
+import EnterpriseSpacesHub from 'src/custom_modules/enterprise_spaces/EnterpriseSpacesHub.vue';
 import SetupWizard from 'src/pages/SetupWizard/SetupWizard.vue';
 import {
   getSchemaDoctypes,
@@ -87,6 +89,7 @@ export default defineComponent({
     DialogSheet,
     MobileDesk,
     FrappeSpinner,
+    EnterpriseSpacesHub,
     FrappeUIProvider,
     SetupWizard,
   },
@@ -117,6 +120,7 @@ export default defineComponent({
   data() {
     return {
       loading: true,
+      showSpacesHub: false,
       needsSetup: false,
       // Frappe's setup, which the wizard completes, is for System Managers.
       canSetUp: false,
@@ -144,6 +148,12 @@ export default defineComponent({
         return;
       }
       const books = boot.books!;
+      const inSpaceRoute = window.location.pathname.startsWith('/books/s/');
+      if (!inSpaceRoute && books.enterprise_spaces) {
+        this.showSpacesHub = true;
+        this.loading = false;
+        return;
+      }
       fyo.store.isDevelopment = !!boot.developer_mode;
       fyo.store.appVersion = boot.versions?.frappe_books ?? '';
       fyo.store.chartsOfAccounts = books.charts_of_accounts;
