@@ -8,7 +8,7 @@
         <template #default="{ open: menuOpen }">
           <div class="flex cursor-pointer items-center gap-2">
             <img
-              src="/assets/frappe_books/books-icon.png"
+              :src="booksIconUrl"
               alt="Books"
               class="h-7 w-7 rounded"
             />
@@ -186,6 +186,7 @@ import NewSpaceDialog from './NewSpaceDialog.vue';
 import SpaceUsersDialog from './SpaceUsersDialog.vue';
 import type { EnterpriseSpace } from './types';
 
+const booksIconUrl = '/assets/frappe_books/books-icon.png';
 const bootInfo = window.frappe.boot?.books?.enterprise_spaces;
 const isFirmManager = computed(() => Boolean(bootInfo?.is_firm_manager));
 
