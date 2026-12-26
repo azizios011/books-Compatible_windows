@@ -1,12 +1,9 @@
 <template>
   <Dialog
     v-model="open"
-    :options="{
-      title: space ? `Users — ${space.title}` : 'Space Users',
-      size: 'lg',
-    }"
+    :title="space ? `Users — ${space.title}` : 'Space Users'"
+    size="lg"
   >
-    <template #body-content>
       <div class="space-y-4">
         <div class="flex flex-col gap-2 sm:flex-row">
           <input
@@ -75,7 +72,6 @@
           </div>
         </div>
       </div>
-    </template>
 
     <template #actions>
       <div class="flex w-full justify-end">

@@ -1,12 +1,9 @@
 <template>
   <Dialog
     v-model="open"
-    :options="{
-      title: createdSpace ? 'Enterprise Space Ready' : 'New Enterprise Space',
-      size: 'lg',
-    }"
+    :title="createdSpace ? 'Enterprise Space Ready' : 'New Enterprise Space'"
+    size="lg"
   >
-    <template #body-content>
       <div v-if="createdSpace" class="space-y-4">
         <div
           class="rounded-lg border border-outline-gray-2 bg-surface-gray-1 p-4"
@@ -133,7 +130,6 @@
 
         <p v-if="errorMsg" class="text-sm text-ink-red-3">{{ errorMsg }}</p>
       </div>
-    </template>
 
     <template #actions>
       <div class="flex w-full justify-end gap-2">
