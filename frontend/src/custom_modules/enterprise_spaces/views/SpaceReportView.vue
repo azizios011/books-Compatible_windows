@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col overflow-hidden bg-surface-base">
+  <div class="flex h-full w-full flex-1 flex-col overflow-hidden bg-surface-base">
     <div
       class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-gray-1 px-6 py-4"
     >
@@ -26,7 +26,7 @@
       </div>
 
       <!-- Balance Sheet -->
-      <div v-else-if="reportName === 'Balance Sheet'" class="mx-auto max-w-4xl space-y-6">
+      <div v-else-if="reportName === 'Balance Sheet'" class="w-full space-y-6">
         <section
           v-for="sec in (['Asset', 'Liability', 'Equity'] as const)"
           :key="sec"

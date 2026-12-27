@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col overflow-hidden bg-surface-base">
+  <div class="flex h-full w-full flex-1 flex-col overflow-hidden bg-surface-base">
     <div
       class="flex items-center justify-between border-b border-outline-gray-1 px-6 py-4"
     >
@@ -8,7 +8,7 @@
     </div>
 
     <div class="flex-1 overflow-y-auto p-6">
-      <div class="mx-auto max-w-3xl space-y-6">
+      <div class="w-full max-w-5xl space-y-6">
         <div class="grid grid-cols-1 gap-4 rounded-xl border border-outline-gray-2 p-5 sm:grid-cols-2">
           <div>
             <label class="mb-1 block text-xs text-ink-gray-6">Company Name</label>

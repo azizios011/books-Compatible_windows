@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col overflow-hidden bg-surface-base">
+  <div class="flex h-full w-full flex-1 flex-col overflow-hidden bg-surface-base">
     <div
       class="flex items-center justify-between border-b border-outline-gray-1 px-6 py-4"
     >
@@ -67,7 +67,7 @@
         Loading document...
       </div>
 
-      <div v-else class="mx-auto max-w-4xl space-y-6">
+      <div v-else class="w-full space-y-6">
         <p v-if="errorMsg" class="rounded bg-surface-red-2 px-4 py-2 text-sm text-ink-red-3">
           {{ errorMsg }}
         </p>

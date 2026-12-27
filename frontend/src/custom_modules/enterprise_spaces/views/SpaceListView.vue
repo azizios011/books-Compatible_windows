@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col overflow-hidden bg-surface-base">
+  <div class="flex h-full w-full flex-1 flex-col overflow-hidden bg-surface-base">
     <div
       class="flex items-center justify-between border-b border-outline-gray-1 px-6 py-4"
     >

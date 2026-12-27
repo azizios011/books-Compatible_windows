@@ -164,7 +164,7 @@
       </FrappeSidebar>
     </template>
 
-    <div class="flex min-h-0 flex-1 overflow-hidden bg-surface-base">
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface-base">
       <SpaceDashboardView
         v-if="view === 'dashboard'"
         :space-slug="spaceSlug"

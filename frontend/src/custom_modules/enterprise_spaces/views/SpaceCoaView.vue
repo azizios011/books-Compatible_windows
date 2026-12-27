@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col overflow-hidden bg-surface-base">
+  <div class="flex h-full w-full flex-1 flex-col overflow-hidden bg-surface-base">
     <div
       class="flex items-center justify-between border-b border-outline-gray-1 px-6 py-4"
     >
@@ -8,7 +8,7 @@
     </div>
 
     <div class="flex-1 overflow-y-auto p-6">
-      <div class="mx-auto max-w-4xl rounded-xl border border-outline-gray-2 p-4">
+      <div class="w-full rounded-xl border border-outline-gray-2 p-4">
         <div
           v-for="row in flattened"
           :key="row.account.name"

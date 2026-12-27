@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col overflow-y-auto bg-surface-base">
+  <div class="flex h-full w-full flex-1 flex-col overflow-y-auto bg-surface-base">
     <div
       class="flex items-center justify-between border-b border-outline-gray-1 px-6 py-4"
     >
@@ -7,7 +7,7 @@
       <span class="text-xs text-ink-gray-5">{{ currency }}</span>
     </div>
 
-    <div class="mx-auto w-full max-w-6xl space-y-6 p-6">
+    <div class="w-full space-y-6 p-6">
       <div v-if="loading" class="py-12 text-center text-sm text-ink-gray-5">
         Loading dashboard...
       </div>
