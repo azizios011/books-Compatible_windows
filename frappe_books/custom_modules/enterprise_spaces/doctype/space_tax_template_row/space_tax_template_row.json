@@ -1,0 +1,29 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 17:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "account_head",
+  "description",
+  "rate"
+ ],
+ "fields": [
+  {"fieldname": "account_head", "fieldtype": "Link", "in_list_view": 1, "label": "Tax Account", "options": "Space Account", "reqd": 1},
+  {"fieldname": "description", "fieldtype": "Data", "in_list_view": 1, "label": "Description"},
+  {"default": "19", "fieldname": "rate", "fieldtype": "Percent", "in_list_view": 1, "label": "Rate (%)", "reqd": 1}
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-27 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enterprise Spaces",
+ "name": "Space Tax Template Row",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "states": []
+}

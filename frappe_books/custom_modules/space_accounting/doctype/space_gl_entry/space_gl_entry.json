@@ -1,0 +1,45 @@
+{
+ "actions": [],
+ "autoname": "format:SGL-{##########}",
+ "creation": "2026-12-27 17:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "space",
+  "posting_date",
+  "account",
+  "debit",
+  "credit",
+  "voucher_type",
+  "voucher_no",
+  "party_type",
+  "party",
+  "is_cancelled"
+ ],
+ "fields": [
+  {"fieldname": "space", "fieldtype": "Link", "in_list_view": 1, "in_standard_filter": 1, "label": "Space", "options": "Books Space", "reqd": 1},
+  {"fieldname": "posting_date", "fieldtype": "Date", "in_list_view": 1, "label": "Posting Date", "reqd": 1},
+  {"fieldname": "account", "fieldtype": "Link", "in_list_view": 1, "label": "Account", "options": "Space Account", "reqd": 1},
+  {"default": "0", "fieldname": "debit", "fieldtype": "Currency", "in_list_view": 1, "label": "Debit"},
+  {"default": "0", "fieldname": "credit", "fieldtype": "Currency", "in_list_view": 1, "label": "Credit"},
+  {"fieldname": "voucher_type", "fieldtype": "Link", "in_list_view": 1, "label": "Voucher Type", "options": "DocType"},
+  {"fieldname": "voucher_no", "fieldtype": "Dynamic Link", "in_list_view": 1, "label": "Voucher No", "options": "voucher_type"},
+  {"fieldname": "party_type", "fieldtype": "Data", "label": "Party Type"},
+  {"fieldname": "party", "fieldtype": "Data", "label": "Party"},
+  {"default": "0", "fieldname": "is_cancelled", "fieldtype": "Check", "label": "Is Cancelled"}
+ ],
+ "links": [],
+ "modified": "2026-12-27 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Space Accounting",
+ "name": "Space GL Entry",
+ "owner": "Administrator",
+ "permissions": [
+  {"read": 1, "report": 1, "export": 1, "role": "System Manager"},
+  {"read": 1, "report": 1, "export": 1, "role": "Books Manager"},
+  {"read": 1, "report": 1, "export": 1, "role": "Books Enterprise Client"}
+ ],
+ "sort_field": "posting_date",
+ "sort_order": "DESC",
+ "states": []
+}

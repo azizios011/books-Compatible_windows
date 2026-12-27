@@ -62,22 +62,20 @@ after_install = [
 ]
 after_migrate = ["frappe_books.custom_modules.enterprise_spaces.setup.after_migrate"]
 
-from frappe_books.custom_modules.enterprise_spaces.scoping import ALL_SCOPED_DOCTYPES, SCOPED_AUTONAME_FIELDS
+from frappe_books.custom_modules.enterprise_spaces.scoping import SPACE_SCOPED_DOCTYPES
 
 permission_query_conditions = {
 	"Books Space": "frappe_books.custom_modules.enterprise_spaces.context.space_permission_query_conditions",
-	"Books Company": "frappe_books.custom_modules.enterprise_spaces.scoping.company_permission_query",
 	**{
-		dt: "frappe_books.custom_modules.enterprise_spaces.scoping.company_permission_query"
-		for dt in ALL_SCOPED_DOCTYPES
+		dt: "frappe_books.custom_modules.enterprise_spaces.scoping.space_scoped_query_condition"
+		for dt in SPACE_SCOPED_DOCTYPES
 	},
 }
 has_permission = {
 	"Books Space": "frappe_books.custom_modules.enterprise_spaces.context.space_has_permission",
-	"Books Company": "frappe_books.custom_modules.enterprise_spaces.scoping.company_doc_has_permission",
 	**{
-		dt: "frappe_books.custom_modules.enterprise_spaces.scoping.company_doc_has_permission"
-		for dt in ALL_SCOPED_DOCTYPES
+		dt: "frappe_books.custom_modules.enterprise_spaces.scoping.space_scoped_has_permission"
+		for dt in SPACE_SCOPED_DOCTYPES
 	},
 }
 before_tests = [
@@ -87,17 +85,7 @@ before_tests = [
 ]
 
 # Each new document belongs to the one Books Company.
-doc_events = {
-	doctype: {
-		"before_insert": "frappe_books.custom_modules.enterprise_spaces.scoping.set_doc_company",
-		**(
-			{"autoname": "frappe_books.custom_modules.enterprise_spaces.scoping.autoname_scoped_doc"}
-			if doctype in SCOPED_AUTONAME_FIELDS
-			else {}
-		),
-	}
-	for doctype in ALL_SCOPED_DOCTYPES
-}
+doc_events = {doctype: {"before_insert": "frappe_books.company.set_company"} for doctype in COMPANY_DOCTYPES}
 # System Settings holds the company currency and country.
 doc_events["System Settings"] = {"validate": "frappe_books.company.validate_company_change"}
 # Keeps the palette's index in step with saves while Frappe's update stops at ERPNext's search; see search.py.

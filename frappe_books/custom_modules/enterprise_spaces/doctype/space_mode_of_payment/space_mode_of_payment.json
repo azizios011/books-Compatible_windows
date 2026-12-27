@@ -1,0 +1,35 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 17:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "space",
+  "mode_name",
+  "payment_type",
+  "default_account",
+  "enabled"
+ ],
+ "fields": [
+  {"fieldname": "space", "fieldtype": "Link", "in_standard_filter": 1, "label": "Space", "options": "Books Space", "reqd": 1},
+  {"fieldname": "mode_name", "fieldtype": "Data", "in_list_view": 1, "label": "Mode Name", "reqd": 1},
+  {"default": "Cash", "fieldname": "payment_type", "fieldtype": "Select", "in_list_view": 1, "label": "Type", "options": "Cash\nBank\nGeneral", "reqd": 1},
+  {"fieldname": "default_account", "fieldtype": "Link", "in_list_view": 1, "label": "Default Account", "options": "Space Account"},
+  {"default": "1", "fieldname": "enabled", "fieldtype": "Check", "label": "Enabled"}
+ ],
+ "links": [],
+ "modified": "2026-12-27 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enterprise Spaces",
+ "name": "Space Mode of Payment",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "System Manager"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "Books Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Books Enterprise Client"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "mode_name"
+}

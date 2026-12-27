@@ -1,0 +1,48 @@
+{
+ "actions": [],
+ "autoname": "format:SQTN-{#####}",
+ "creation": "2026-12-27 17:10:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "space",
+  "customer",
+  "posting_date",
+  "status",
+  "items",
+  "tax_template",
+  "net_total",
+  "total_taxes",
+  "grand_total",
+  "terms",
+  "amended_from"
+ ],
+ "fields": [
+  {"fieldname": "space", "fieldtype": "Link", "in_standard_filter": 1, "label": "Space", "options": "Books Space", "reqd": 1},
+  {"fieldname": "customer", "fieldtype": "Link", "in_list_view": 1, "label": "Customer", "options": "Space Customer", "reqd": 1},
+  {"default": "Today", "fieldname": "posting_date", "fieldtype": "Date", "in_list_view": 1, "label": "Date", "reqd": 1},
+  {"default": "Draft", "fieldname": "status", "fieldtype": "Select", "in_list_view": 1, "label": "Status", "options": "Draft\nOpen\nCancelled", "read_only": 1},
+  {"fieldname": "items", "fieldtype": "Table", "label": "Items", "options": "Space Quotation Item", "reqd": 1},
+  {"fieldname": "tax_template", "fieldtype": "Link", "label": "Tax Template", "options": "Space Tax Template"},
+  {"default": "0", "fieldname": "net_total", "fieldtype": "Currency", "label": "Net Total", "read_only": 1},
+  {"default": "0", "fieldname": "total_taxes", "fieldtype": "Currency", "label": "Total Taxes", "read_only": 1},
+  {"default": "0", "fieldname": "grand_total", "fieldtype": "Currency", "in_list_view": 1, "label": "Grand Total", "read_only": 1},
+  {"fieldname": "terms", "fieldtype": "Small Text", "label": "Terms"},
+  {"fieldname": "amended_from", "fieldtype": "Link", "hidden": 1, "label": "Amended From", "options": "Space Quotation", "read_only": 1}
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-27 17:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "Space Sales",
+ "name": "Space Quotation",
+ "owner": "Administrator",
+ "permissions": [
+  {"amend": 1, "cancel": 1, "create": 1, "delete": 1, "read": 1, "submit": 1, "write": 1, "role": "System Manager"},
+  {"amend": 1, "cancel": 1, "create": 1, "delete": 1, "read": 1, "submit": 1, "write": 1, "role": "Books Manager"},
+  {"amend": 1, "cancel": 1, "create": 1, "read": 1, "submit": 1, "write": 1, "role": "Books Enterprise Client"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

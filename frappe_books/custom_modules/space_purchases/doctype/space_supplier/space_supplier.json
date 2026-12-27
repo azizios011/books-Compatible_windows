@@ -1,0 +1,39 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 17:10:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "space",
+  "supplier_name",
+  "tax_id",
+  "email",
+  "phone",
+  "payable_account",
+  "address"
+ ],
+ "fields": [
+  {"fieldname": "space", "fieldtype": "Link", "in_standard_filter": 1, "label": "Space", "options": "Books Space", "reqd": 1},
+  {"fieldname": "supplier_name", "fieldtype": "Data", "in_list_view": 1, "label": "Supplier Name", "reqd": 1},
+  {"fieldname": "tax_id", "fieldtype": "Data", "in_list_view": 1, "label": "Matricule Fiscal"},
+  {"fieldname": "email", "fieldtype": "Data", "in_list_view": 1, "label": "Email", "options": "Email"},
+  {"fieldname": "phone", "fieldtype": "Data", "in_list_view": 1, "label": "Phone"},
+  {"fieldname": "payable_account", "fieldtype": "Link", "label": "Payable Account", "options": "Space Account"},
+  {"fieldname": "address", "fieldtype": "Small Text", "label": "Address"}
+ ],
+ "links": [],
+ "modified": "2026-12-27 17:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "Space Purchases",
+ "name": "Space Supplier",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "System Manager"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "Books Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Books Enterprise Client"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "supplier_name"
+}

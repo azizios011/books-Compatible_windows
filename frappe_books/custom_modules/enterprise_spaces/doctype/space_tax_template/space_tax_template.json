@@ -1,0 +1,33 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 17:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "space",
+  "title",
+  "tax_scope",
+  "taxes"
+ ],
+ "fields": [
+  {"fieldname": "space", "fieldtype": "Link", "in_standard_filter": 1, "label": "Space", "options": "Books Space", "reqd": 1},
+  {"fieldname": "title", "fieldtype": "Data", "in_list_view": 1, "label": "Title", "reqd": 1},
+  {"default": "Both", "fieldname": "tax_scope", "fieldtype": "Select", "in_list_view": 1, "label": "Applies To", "options": "Both\nSales\nPurchases"},
+  {"fieldname": "taxes", "fieldtype": "Table", "label": "Taxes", "options": "Space Tax Template Row", "reqd": 1}
+ ],
+ "links": [],
+ "modified": "2026-12-27 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enterprise Spaces",
+ "name": "Space Tax Template",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "System Manager"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "Books Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Books Enterprise Client"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title"
+}

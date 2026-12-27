@@ -1,0 +1,48 @@
+{
+ "actions": [],
+ "autoname": "format:SPAY-{#####}",
+ "creation": "2026-12-27 17:10:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "space",
+  "customer",
+  "posting_date",
+  "mode_of_payment",
+  "paid_to",
+  "amount",
+  "sales_invoice",
+  "reference_no",
+  "reference_date",
+  "status",
+  "amended_from"
+ ],
+ "fields": [
+  {"fieldname": "space", "fieldtype": "Link", "in_standard_filter": 1, "label": "Space", "options": "Books Space", "reqd": 1},
+  {"fieldname": "customer", "fieldtype": "Link", "in_list_view": 1, "label": "Customer", "options": "Space Customer", "reqd": 1},
+  {"default": "Today", "fieldname": "posting_date", "fieldtype": "Date", "in_list_view": 1, "label": "Posting Date", "reqd": 1},
+  {"fieldname": "mode_of_payment", "fieldtype": "Link", "in_list_view": 1, "label": "Mode of Payment", "options": "Space Mode of Payment", "reqd": 1},
+  {"fieldname": "paid_to", "fieldtype": "Link", "label": "Deposit Account", "options": "Space Account"},
+  {"default": "0", "fieldname": "amount", "fieldtype": "Currency", "in_list_view": 1, "label": "Amount", "reqd": 1},
+  {"fieldname": "sales_invoice", "fieldtype": "Link", "label": "Sales Invoice", "options": "Space Sales Invoice"},
+  {"fieldname": "reference_no", "fieldtype": "Data", "label": "Reference No"},
+  {"fieldname": "reference_date", "fieldtype": "Date", "label": "Reference Date"},
+  {"default": "Draft", "fieldname": "status", "fieldtype": "Select", "in_list_view": 1, "label": "Status", "options": "Draft\nSubmitted\nCancelled", "read_only": 1},
+  {"fieldname": "amended_from", "fieldtype": "Link", "hidden": 1, "label": "Amended From", "options": "Space Sales Payment", "read_only": 1}
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-27 17:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "Space Sales",
+ "name": "Space Sales Payment",
+ "owner": "Administrator",
+ "permissions": [
+  {"amend": 1, "cancel": 1, "create": 1, "delete": 1, "print": 1, "read": 1, "submit": 1, "write": 1, "role": "System Manager"},
+  {"amend": 1, "cancel": 1, "create": 1, "delete": 1, "print": 1, "read": 1, "submit": 1, "write": 1, "role": "Books Manager"},
+  {"amend": 1, "cancel": 1, "create": 1, "print": 1, "read": 1, "submit": 1, "write": 1, "role": "Books Enterprise Client"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

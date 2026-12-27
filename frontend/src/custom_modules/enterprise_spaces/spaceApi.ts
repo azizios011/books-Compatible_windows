@@ -1,0 +1,204 @@
+import { call } from 'src/web/api';
+import type { EnterpriseSpace } from './types';
+
+const BASE = 'frappe_books.custom_modules.enterprise_spaces.space_api';
+
+export interface SpaceAccountRow {
+  name: string;
+  account_name: string;
+  account_number?: string;
+  parent_space_account?: string | null;
+  root_type: 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
+  account_type?: string;
+  is_group: 0 | 1;
+}
+
+export interface SpaceModeRow {
+  name: string;
+  mode_name: string;
+  payment_type: string;
+  default_account?: string | null;
+}
+
+export interface SpaceTaxRow {
+  name: string;
+  title: string;
+  tax_scope: string;
+  rows: { account_head: string; description?: string; rate: number }[];
+}
+
+export interface SpaceItemRow {
+  name: string;
+  item_code: string;
+  item_name: string;
+  item_type: string;
+  uom?: string;
+  standard_rate: number;
+  tax_template?: string | null;
+  income_account?: string | null;
+  expense_account?: string | null;
+}
+
+export interface SpacePartyRow {
+  name: string;
+  customer_name?: string;
+  supplier_name?: string;
+  tax_id?: string;
+  receivable_account?: string | null;
+  payable_account?: string | null;
+}
+
+export interface SpaceSettingsDoc {
+  name: string;
+  space: string;
+  company_name: string;
+  email?: string;
+  country?: string;
+  currency?: string;
+  fiscal_year_start?: string;
+  fiscal_year_end?: string;
+  logo?: string | null;
+  default_receivable_account?: string | null;
+  default_payable_account?: string | null;
+  default_income_account?: string | null;
+  default_expense_account?: string | null;
+  default_cash_account?: string | null;
+  default_bank_account?: string | null;
+  address?: string;
+  tax_id?: string;
+  footer_text?: string;
+}
+
+export interface SpaceBootstrap {
+  space: EnterpriseSpace;
+  settings: SpaceSettingsDoc;
+  accounts: SpaceAccountRow[];
+  modes_of_payment: SpaceModeRow[];
+  tax_templates: SpaceTaxRow[];
+  items: SpaceItemRow[];
+  customers: SpacePartyRow[];
+  suppliers: SpacePartyRow[];
+}
+
+export interface SpaceDashboardData {
+  currency: string;
+  precision: number;
+  paid_sales: number;
+  unpaid_sales: number;
+  paid_purchases: number;
+  unpaid_purchases: number;
+  recent_sales: Record<string, unknown>[];
+  recent_purchases: Record<string, unknown>[];
+}
+
+export function getSpaceBootstrap(space_slug: string) {
+  return call<SpaceBootstrap>(`${BASE}.get_space_bootstrap`, { space_slug });
+}
+
+export function listSpaceDocs(
+  space_slug: string,
+  doctype: string,
+  search: string = ''
+) {
+  return call<Record<string, unknown>[]>(`${BASE}.list_space_docs`, {
+    space_slug,
+    doctype,
+    search,
+  });
+}
+
+export function getSpaceDoc(space_slug: string, doctype: string, name: string) {
+  return call<Record<string, unknown>>(`${BASE}.get_space_doc`, {
+    space_slug,
+    doctype,
+    name,
+  });
+}
+
+export function saveSpaceDoc(
+  space_slug: string,
+  doctype: string,
+  data: Record<string, unknown>
+) {
+  return call<Record<string, unknown>>(`${BASE}.save_space_doc`, {
+    space_slug,
+    doctype,
+    data,
+  });
+}
+
+export function submitSpaceDoc(
+  space_slug: string,
+  doctype: string,
+  name: string
+) {
+  return call<Record<string, unknown>>(`${BASE}.submit_space_doc`, {
+    space_slug,
+    doctype,
+    name,
+  });
+}
+
+export function cancelSpaceDoc(
+  space_slug: string,
+  doctype: string,
+  name: string
+) {
+  return call<Record<string, unknown>>(`${BASE}.cancel_space_doc`, {
+    space_slug,
+    doctype,
+    name,
+  });
+}
+
+export function deleteSpaceDoc(
+  space_slug: string,
+  doctype: string,
+  name: string
+) {
+  return call<{ deleted: string }>(`${BASE}.delete_space_doc`, {
+    space_slug,
+    doctype,
+    name,
+  });
+}
+
+export function createSpaceAccount(payload: {
+  space_slug: string;
+  account_name: string;
+  root_type: string;
+  parent_space_account?: string | null;
+  account_type?: string;
+  is_group?: number;
+  account_number?: string;
+}) {
+  return call<SpaceAccountRow>(`${BASE}.create_space_account`, payload);
+}
+
+export function getSpaceDashboard(space_slug: string) {
+  return call<SpaceDashboardData>(`${BASE}.get_space_dashboard`, {
+    space_slug,
+  });
+}
+
+export function getSpaceReport(payload: {
+  space_slug: string;
+  report_name: 'General Ledger' | 'Trial Balance' | 'Balance Sheet';
+  from_date?: string;
+  to_date?: string;
+  account?: string;
+}) {
+  return call<Record<string, unknown>>(`${BASE}.get_space_report`, payload);
+}
+
+export function getSpacePrintHtml(
+  space_slug: string,
+  doctype: string,
+  name: string
+) {
+  return call<string>(`${BASE}.get_space_print_html`, {
+    space_slug,
+    doctype,
+    name,
+  });
+}

@@ -32,15 +32,12 @@ COMPANY_DOCTYPES = (
 
 
 def default_company() -> str | None:
-	from frappe_books.custom_modules.enterprise_spaces.context import get_active_company
-
-	return get_active_company() or frappe.db.get_value("Books Company", {}, "name")
+	return company_value("name")
 
 
 def company_value(fieldname: str | list[str]):
-	"""A value, or values, of the active Books Company."""
-	company = default_company()
-	return frappe.db.get_value("Books Company", company or {}, fieldname)
+	"""A value, or values, of the one Books Company."""
+	return frappe.db.get_value("Books Company", {}, fieldname)
 
 
 def set_company(doc, method=None):

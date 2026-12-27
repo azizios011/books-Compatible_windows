@@ -31,6 +31,7 @@
         />
       </div>
       <EnterpriseSpacesHub v-else-if="showSpacesHub" />
+      <SpaceDesk v-else-if="activeSpaceSlug" :space-slug="activeSpaceSlug" />
       <SetupWizard v-else-if="needsSetup" @setup-complete="reload" />
       <MobileDesk v-else-if="isMobile" />
       <Desk v-else class="flex-1" />
@@ -48,6 +49,7 @@ import DialogSheet from 'src/mobile/DialogSheet.vue';
 import MobileDesk from 'src/mobile/MobileDesk.vue';
 import Desk from 'src/pages/Desk.vue';
 import EnterpriseSpacesHub from 'src/custom_modules/enterprise_spaces/EnterpriseSpacesHub.vue';
+import SpaceDesk from 'src/custom_modules/enterprise_spaces/SpaceDesk.vue';
 import SetupWizard from 'src/pages/SetupWizard/SetupWizard.vue';
 import {
   getSchemaDoctypes,
@@ -90,6 +92,7 @@ export default defineComponent({
     MobileDesk,
     FrappeSpinner,
     EnterpriseSpacesHub,
+    SpaceDesk,
     FrappeUIProvider,
     SetupWizard,
   },
@@ -121,6 +124,7 @@ export default defineComponent({
     return {
       loading: true,
       showSpacesHub: false,
+      activeSpaceSlug: '',
       needsSetup: false,
       // Frappe's setup, which the wizard completes, is for System Managers.
       canSetUp: false,
@@ -148,8 +152,13 @@ export default defineComponent({
         return;
       }
       const books = boot.books!;
-      const inSpaceRoute = window.location.pathname.startsWith('/books/s/');
-      if (!inSpaceRoute && books.enterprise_spaces) {
+      const spaceMatch = window.location.pathname.match(/^\/books\/s\/([^/]+)/);
+      if (spaceMatch) {
+        this.activeSpaceSlug = spaceMatch[1];
+        this.loading = false;
+        return;
+      }
+      if (books.enterprise_spaces) {
         const info = books.enterprise_spaces;
         if (
           info.is_enterprise_client &&
@@ -193,7 +202,7 @@ export default defineComponent({
         ...singles.map((name) => getFrappeDoc(name, name)),
         loadCompany(books.company),
       ]);
-      this.needsSetup = !inSpaceRoute && !fyo.singles.AccountingSettings?.setup_complete;
+      this.needsSetup = !fyo.singles.AccountingSettings?.setup_complete;
       this.canSetUp = fyo.can(ModelNameEnum.SetupWizard, 'write');
       if (!this.needsSetup) {
         this.searcher = new Search(fyo);
