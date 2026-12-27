@@ -130,7 +130,10 @@ def seed_space_defaults(space_slug: str) -> None:
 	from frappe_books.custom_modules.enterprise_spaces.facture_vente_service import ensure_facture_vente_print_format_and_series
 
 	ensure_rs_vente_print_format_and_series(space_slug)
+	from frappe_books.custom_modules.enterprise_spaces.releve_vente_service import ensure_releve_vente_print_format_and_series
+
 	ensure_facture_vente_print_format_and_series(space_slug)
+	ensure_releve_vente_print_format_and_series(space_slug)
 	if frappe.db.exists("Space Settings", space_slug):
 		return
 

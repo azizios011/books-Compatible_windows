@@ -244,7 +244,7 @@
                 >
                   <option value="">Manual / Unlinked</option>
                   <option v-for="c in bootstrap.customers" :key="c.name" :value="c.name">
-                    {{ c.customer_name }}
+                    {{ c.client_name || c.customer_name }}
                   </option>
                 </select>
               </div>
@@ -664,7 +664,7 @@ function onPickItem(row: Record<string, unknown>) {
 function onPickCustomer() {
   const c = props.bootstrap.customers.find((x) => x.name === form.value.customer);
   if (c) {
-    form.value.client_name = c.customer_name || '';
+    form.value.client_name = c.client_name || c.customer_name || '';
     if (c.tax_id) form.value.client_mf = c.tax_id;
   }
 }

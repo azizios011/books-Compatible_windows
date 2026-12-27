@@ -34,6 +34,8 @@ ALLOWED_SPACE_DOCTYPES = {
 	"Space Number Series",
 	"Space Quotation",
 	"Space RS Vente",
+	"Space Releve Vente",
+	"Space Client",
 	"Space Sales Invoice",
 	"Space Sales Payment",
 	"Space Supplier",
@@ -51,6 +53,8 @@ DOCTYPE_LIST_FIELDS = {
 	"Space Print Format": ["name", "format_name", "target_doctype", "is_default", "modified"],
 	"Space Number Series": ["name", "series_name", "target_doctype", "company_code", "journal_code", "current_value", "is_default", "preview"],
 	"Space RS Vente": ["name", "mvt", "posting_date", "payer_name", "reference_number", "total_ttc", "total_retenue", "status", "erpnext_rs_vente", "exercice"],
+	"Space Releve Vente": ["name", "mvt", "posting_date", "reference_number", "period_label", "row_count", "total_ht", "total_tva", "total_ttc", "status", "erpnext_releve_vente", "exercice"],
+	"Space Client": ["name", "account", "client_name", "tax_id", "erpnext_client"],
 	"Space Quotation": ["name", "customer", "posting_date", "status", "net_total", "total_taxes", "grand_total", "docstatus"],
 	"Space Sales Invoice": ["name", "mvt", "customer", "client_name", "posting_date", "due_date", "reference_number", "total_ttc", "grand_total", "outstanding_amount", "status", "erpnext_facture_vente", "exercice", "docstatus"],
 	"Space Sales Payment": ["name", "customer", "posting_date", "mode_of_payment", "amount", "sales_invoice", "status", "docstatus"],
@@ -114,12 +118,13 @@ def get_space_bootstrap(space_slug: str) -> dict:
 		limit_page_length=500,
 	)
 	customers = frappe.get_all(
-		"Space Customer",
+		"Space Client",
 		filters={"space": space_slug},
-		fields=["name", "customer_name", "tax_id", "receivable_account"],
-		order_by="customer_name asc",
+		fields=["name", "client_name", "account", "tax_id", "erpnext_client"],
+		order_by="client_name asc",
 		limit_page_length=500,
 	)
+	erpnext_coa = get_erpnext_chart_of_accounts(space_slug)
 	suppliers = frappe.get_all(
 		"Space Supplier",
 		filters={"space": space_slug},
@@ -153,6 +158,7 @@ def get_space_bootstrap(space_slug: str) -> dict:
 		"tax_templates": taxes,
 		"items": items,
 		"customers": customers,
+		"erpnext_coa": erpnext_coa,
 		"suppliers": suppliers,
 	}
 
@@ -180,7 +186,7 @@ def list_space_docs(
 	_check_doctype(doctype)
 	fields = DOCTYPE_LIST_FIELDS.get(doctype, ["name", "modified"])
 	filters: dict = {"space": space_slug}
-	if exercice and doctype in ("Space RS Vente", "Space Sales Invoice"):
+	if exercice and doctype in ("Space RS Vente", "Space Sales Invoice", "Space Releve Vente"):
 		filters["exercice"] = exercice
 	or_filters = None
 	if search.strip():
@@ -341,3 +347,58 @@ def select_space_exercice(space_slug: str, exercice: str) -> dict:
 	"""Switch the active ERPNext Exercice context for this Books space."""
 	active = set_active_exercice(space_slug, exercice)
 	return {"active_exercice": active}
+
+
+@frappe.whitelist()
+def get_erpnext_chart_of_accounts(space_slug: str) -> list[dict]:
+	"""Read-only view of ERPNext's Chart of Account for this space's Entreprise."""
+	require_space_access(space_slug)
+	entreprise = frappe.db.get_value("Books Space", space_slug, "entreprise")
+	if not entreprise or not frappe.db.table_exists("Chart of Account"):
+		return []
+	return frappe.get_all(
+		"Chart of Account",
+		filters={"entreprise": entreprise, "disabled": 0},
+		fields=[
+			"name",
+			"account_number",
+			"account_name",
+			"parent_chart_of_account",
+			"classe",
+			"sens",
+			"is_group",
+			"is_standard",
+			"root_type",
+			"account_type",
+		],
+		order_by="lft asc, account_number asc",
+		limit_page_length=2500,
+	)
+
+
+@frappe.whitelist(methods=["POST"])
+def sync_space_client_to_erpnext(space_slug: str, name: str) -> dict:
+	"""Push a Space Client record into ERPNext Organization / Client (requires valid ERPNext Chart of Account)."""
+	require_space_access(space_slug)
+	doc = frappe.get_doc("Space Client", name)
+	_check_doc_space(doc, space_slug)
+	if doc.erpnext_client and frappe.db.exists("Client", doc.erpnext_client):
+		return doc.as_dict()
+	if not doc.account:
+		frappe.throw(_("Select an ERPNext 411* Chart of Account before sending to ERPNext."))
+	existing = frappe.db.get_value("Client", {"client_name": doc.client_name}, "name") or frappe.db.get_value("Client", {"account": doc.account}, "name")
+	if existing:
+		doc.db_set("erpnext_client", existing, update_modified=True)
+		return doc.as_dict()
+
+	erp_client = frappe.get_doc(
+		{
+			"doctype": "Client",
+			"account": doc.account,
+			"client_name": doc.client_name,
+			"tax_id": doc.tax_id,
+		}
+	)
+	erp_client.insert(ignore_permissions=True)
+	doc.db_set("erpnext_client", erp_client.name, update_modified=True)
+	return doc.as_dict()

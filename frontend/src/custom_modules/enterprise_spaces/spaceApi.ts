@@ -42,7 +42,10 @@ export interface SpaceItemRow {
 export interface SpacePartyRow {
   name: string;
   customer_name?: string;
+  client_name?: string;
   supplier_name?: string;
+  account?: string | null;
+  erpnext_client?: string | null;
   tax_id?: string;
   receivable_account?: string | null;
   payable_account?: string | null;
@@ -96,6 +99,19 @@ export interface SpacePrintFormatRow {
   is_default: 0 | 1;
 }
 
+export interface ErpnextCoaRow {
+  name: string;
+  account_number: string;
+  account_name: string;
+  parent_chart_of_account?: string | null;
+  classe?: string;
+  sens?: string;
+  is_group: 0 | 1;
+  is_standard?: 0 | 1;
+  root_type?: string;
+  account_type?: string;
+}
+
 export interface SpaceBootstrap {
   space: EnterpriseSpace;
   settings: SpaceSettingsDoc;
@@ -109,6 +125,7 @@ export interface SpaceBootstrap {
   items: SpaceItemRow[];
   customers: SpacePartyRow[];
   suppliers: SpacePartyRow[];
+  erpnext_coa: ErpnextCoaRow[];
 }
 
 export interface SpaceDashboardData {
@@ -351,4 +368,49 @@ export function sendFactureVenteToErpnext(payload: {
     skipped: { name: string; erpnext_facture_vente: string }[];
     errors: { name: string; error: string }[];
   }>(`${FV_BASE}.send_facture_vente_to_erpnext`, payload);
+}
+
+const RV_BASE = 'frappe_books.custom_modules.enterprise_spaces.releve_vente_service';
+
+export function previewReleveVente(payload: {
+  space_slug: string;
+  name?: string;
+  doc_data?: Record<string, unknown>;
+  format_name?: string;
+}) {
+  return call<{
+    html: string;
+    pdf_base64: string;
+    pdf_error: string;
+    format_name: string;
+  }>(`${RV_BASE}.preview_releve_vente`, payload);
+}
+
+export function getReleveVenteSendSummary(
+  space_slug: string,
+  exercice?: string | null
+) {
+  return call<RsSendSummary>(`${RV_BASE}.get_releve_vente_send_summary`, {
+    space_slug,
+    exercice: exercice || undefined,
+  });
+}
+
+export function sendReleveVenteToErpnext(payload: {
+  space_slug: string;
+  names?: string[];
+  exercice?: string | null;
+}) {
+  return call<{
+    sent: { name: string; erpnext_releve_vente: string; mvt: string }[];
+    skipped: { name: string; erpnext_releve_vente: string }[];
+    errors: { name: string; error: string }[];
+  }>(`${RV_BASE}.send_releve_vente_to_erpnext`, payload);
+}
+
+export function syncSpaceClientToErpnext(space_slug: string, name: string) {
+  return call<Record<string, unknown>>(`${BASE}.sync_space_client_to_erpnext`, {
+    space_slug,
+    name,
+  });
 }

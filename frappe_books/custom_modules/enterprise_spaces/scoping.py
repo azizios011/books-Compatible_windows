@@ -26,6 +26,8 @@ SPACE_SCOPED_DOCTYPES = (
 	"Space Number Series",
 	"Space Quotation",
 	"Space RS Vente",
+	"Space Releve Vente",
+	"Space Client",
 	"Space Sales Invoice",
 	"Space Sales Payment",
 	"Space Supplier",
