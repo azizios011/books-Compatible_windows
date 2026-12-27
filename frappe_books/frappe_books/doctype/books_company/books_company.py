@@ -73,5 +73,5 @@ class BooksCompany(Document):
 		validate_changed_accounts(self, ACCOUNT_TYPES)
 
 	def before_insert(self):
-		if default_company():
+		if not getattr(self.flags, "allow_multi_company", False) and default_company():
 			frappe.throw(_("Frappe Books keeps one company."))

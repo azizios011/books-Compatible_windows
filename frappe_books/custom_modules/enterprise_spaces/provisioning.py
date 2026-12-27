@@ -72,7 +72,7 @@ def _infer_fiscal_year(entreprise_doc) -> tuple[date | None, date | None]:
 	return start_date, end_date
 
 
-def _resolve_email(explicit_email: str | None) -> str:
+def _resolve_email(explicit_email: str | None, slug: str = "space") -> str:
 	email = (explicit_email or "").strip()
 	if email:
 		return email
@@ -81,7 +81,7 @@ def _resolve_email(explicit_email: str | None) -> str:
 		return user_email
 	if "@" in frappe.session.user:
 		return frappe.session.user
-	frappe.throw(_("Please provide a valid contact email for the enterprise space."))
+	return f"{slug}@enterprise.local"
 
 
 def _scoped_name(label: str, abbr: str) -> str:
@@ -267,15 +267,16 @@ def create_space_from_entreprise(
 
 	ent = frappe.get_doc("Entreprise", entreprise)
 	title = (ent.get("raison_sociale") or ent.name).strip()
-	resolved_email = _resolve_email(email)
 	slug = _unique_slug(space_slug or ent.get("code") or ent.name)
+	resolved_email = _resolve_email(email, slug)
 	company_name = _unique_company_name(title)
 	abbr = _unique_abbr(ent.get("code") or title)
 	fy_start, fy_end = _infer_fiscal_year(ent)
 	chart_name = (chart_of_accounts or "").strip() or STANDARD_CHART
-	resolved_bank = (bank_name or "").strip() or "Main Bank"
+	resolved_bank = (bank_name or "").strip() or None
 
 	company = frappe.new_doc("Books Company")
+	company.flags.allow_multi_company = True
 	company.company_name = company_name
 	company.abbr = abbr
 	company.email = resolved_email

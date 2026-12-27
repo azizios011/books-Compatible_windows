@@ -4,8 +4,74 @@ import { fyo } from '../initFyo';
 import { canEditSettings, isOffered } from './pageAccess';
 import { SidebarConfig, SidebarItem, SidebarRoot } from './types';
 
+const SPACE_ALLOWED_ROOTS = new Set([
+  'dashboard',
+  'cabinet',
+  'sales',
+  'purchases',
+  'item',
+  'reports',
+  'setup',
+]);
+
+const SPACE_ALLOWED_REPORTS = new Set([
+  'general-ledger',
+  'balance-sheet',
+  'trial-balance',
+  'stock-ledger',
+  'stock-balance',
+]);
+
+const SPACE_ALLOWED_SETUP = new Set([
+  'chart-of-accounts',
+  'mode-of-payment',
+  'taxes',
+  'print-template',
+  'settings',
+]);
+
+function applyEnterpriseSpaceSidebar(sideBar: SidebarConfig): SidebarConfig {
+  if (!window.frappe.boot?.books?.active_space_slug) {
+    return sideBar;
+  }
+  const result: SidebarConfig = [];
+  for (const root of sideBar) {
+    if (root.name === 'common-entries' && root.items) {
+      const itemEntry = root.items.find((i) => i.name === 'item');
+      if (itemEntry) {
+        result.push({
+          label: itemEntry.label,
+          name: 'item',
+          icon: itemEntry.icon,
+          route: itemEntry.route,
+        });
+      }
+      continue;
+    }
+    if (!SPACE_ALLOWED_ROOTS.has(root.name)) {
+      continue;
+    }
+    if (root.name === 'reports' && root.items) {
+      result.push({
+        ...root,
+        items: root.items.filter((i) => SPACE_ALLOWED_REPORTS.has(i.name)),
+      });
+      continue;
+    }
+    if (root.name === 'setup' && root.items) {
+      result.push({
+        ...root,
+        items: root.items.filter((i) => SPACE_ALLOWED_SETUP.has(i.name)),
+      });
+      continue;
+    }
+    result.push(root);
+  }
+  return result;
+}
+
 export function getSidebarConfig(): SidebarConfig {
-  const sideBar = getCompleteSidebar();
+  const sideBar = applyEnterpriseSpaceSidebar(getCompleteSidebar());
   return getFilteredSidebar(sideBar);
 }
 
