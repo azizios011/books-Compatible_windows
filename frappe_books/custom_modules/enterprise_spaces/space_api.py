@@ -9,7 +9,10 @@ import frappe
 from frappe import _
 
 from frappe_books.custom_modules.enterprise_spaces.context import (
+	get_active_exercice,
+	get_space_exercices,
 	require_space_access,
+	set_active_exercice,
 	set_active_space,
 )
 from frappe_books.custom_modules.enterprise_spaces.provisioning import seed_space_defaults
@@ -27,7 +30,10 @@ ALLOWED_SPACE_DOCTYPES = {
 	"Space Tax Template",
 	"Space Item",
 	"Space Customer",
+	"Space Print Format",
+	"Space Number Series",
 	"Space Quotation",
+	"Space RS Vente",
 	"Space Sales Invoice",
 	"Space Sales Payment",
 	"Space Supplier",
@@ -42,6 +48,9 @@ DOCTYPE_LIST_FIELDS = {
 	"Space Tax Template": ["name", "title", "tax_scope"],
 	"Space Item": ["name", "item_code", "item_name", "item_type", "uom", "standard_rate", "tax_template"],
 	"Space Customer": ["name", "customer_name", "tax_id", "email", "phone", "receivable_account"],
+	"Space Print Format": ["name", "format_name", "target_doctype", "is_default", "modified"],
+	"Space Number Series": ["name", "series_name", "target_doctype", "company_code", "journal_code", "current_value", "is_default", "preview"],
+	"Space RS Vente": ["name", "mvt", "posting_date", "payer_name", "reference_number", "total_ttc", "total_retenue", "status", "erpnext_rs_vente", "exercice"],
 	"Space Quotation": ["name", "customer", "posting_date", "status", "net_total", "total_taxes", "grand_total", "docstatus"],
 	"Space Sales Invoice": ["name", "customer", "posting_date", "due_date", "status", "grand_total", "outstanding_amount", "docstatus"],
 	"Space Sales Payment": ["name", "customer", "posting_date", "mode_of_payment", "amount", "sales_invoice", "status", "docstatus"],
@@ -118,9 +127,27 @@ def get_space_bootstrap(space_slug: str) -> dict:
 		order_by="supplier_name asc",
 		limit_page_length=500,
 	)
+	exercices = get_space_exercices(space_slug)
+	active_exercice = get_active_exercice(space_slug)
+	number_series = frappe.get_all(
+		"Space Number Series",
+		filters={"space": space_slug},
+		fields=["name", "series_name", "target_doctype", "company_code", "journal_code", "current_value", "is_default", "preview"],
+		order_by="is_default desc, series_name asc",
+	)
+	print_formats = frappe.get_all(
+		"Space Print Format",
+		filters={"space": space_slug},
+		fields=["name", "format_name", "target_doctype", "is_default"],
+		order_by="is_default desc, format_name asc",
+	)
 	return {
 		"space": space,
 		"settings": settings,
+		"exercices": exercices,
+		"active_exercice": active_exercice,
+		"number_series": number_series,
+		"print_formats": print_formats,
 		"accounts": accounts,
 		"modes_of_payment": modes,
 		"tax_templates": taxes,
@@ -135,6 +162,7 @@ def list_space_docs(
 	space_slug: str,
 	doctype: str,
 	search: str = "",
+	exercice: str | None = None,
 ) -> list[dict]:
 	require_space_access(space_slug)
 	if doctype == "Print Format":
@@ -152,6 +180,8 @@ def list_space_docs(
 	_check_doctype(doctype)
 	fields = DOCTYPE_LIST_FIELDS.get(doctype, ["name", "modified"])
 	filters: dict = {"space": space_slug}
+	if exercice and doctype == "Space RS Vente":
+		filters["exercice"] = exercice
 	or_filters = None
 	if search.strip():
 		like = f"%{search.strip()}%"
@@ -304,3 +334,10 @@ def get_space_print_html(
 	doc = frappe.get_doc(doctype, name)
 	_check_doc_space(doc, space_slug)
 	return frappe.get_print(doctype, name, print_format=print_format or "Standard")
+
+
+@frappe.whitelist(methods=["POST"])
+def select_space_exercice(space_slug: str, exercice: str) -> dict:
+	"""Switch the active ERPNext Exercice context for this Books space."""
+	active = set_active_exercice(space_slug, exercice)
+	return {"active_exercice": active}

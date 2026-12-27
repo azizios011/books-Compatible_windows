@@ -69,9 +69,40 @@ export interface SpaceSettingsDoc {
   footer_text?: string;
 }
 
+export interface SpaceExerciceOption {
+  name: string;
+  annee?: number;
+  libelle?: string;
+  date_debut?: string;
+  date_fin?: string;
+  status?: string;
+}
+
+export interface SpaceNumberSeriesRow {
+  name: string;
+  series_name: string;
+  target_doctype: string;
+  company_code: string;
+  journal_code: string;
+  current_value: number;
+  is_default: 0 | 1;
+  preview: string;
+}
+
+export interface SpacePrintFormatRow {
+  name: string;
+  format_name: string;
+  target_doctype: string;
+  is_default: 0 | 1;
+}
+
 export interface SpaceBootstrap {
   space: EnterpriseSpace;
   settings: SpaceSettingsDoc;
+  exercices: SpaceExerciceOption[];
+  active_exercice?: string | null;
+  number_series: SpaceNumberSeriesRow[];
+  print_formats: SpacePrintFormatRow[];
   accounts: SpaceAccountRow[];
   modes_of_payment: SpaceModeRow[];
   tax_templates: SpaceTaxRow[];
@@ -98,12 +129,14 @@ export function getSpaceBootstrap(space_slug: string) {
 export function listSpaceDocs(
   space_slug: string,
   doctype: string,
-  search: string = ''
+  search: string = '',
+  exercice?: string | null
 ) {
   return call<Record<string, unknown>[]>(`${BASE}.list_space_docs`, {
     space_slug,
     doctype,
     search,
+    exercice: exercice || undefined,
   });
 }
 
@@ -201,4 +234,83 @@ export function getSpacePrintHtml(
     doctype,
     name,
   });
+}
+
+const RS_BASE = 'frappe_books.custom_modules.enterprise_spaces.rs_vente_service';
+
+export function selectSpaceExercice(space_slug: string, exercice: string) {
+  return call<{ active_exercice: string }>(`${BASE}.select_space_exercice`, {
+    space_slug,
+    exercice,
+  });
+}
+
+export function previewRsVente(payload: {
+  space_slug: string;
+  name?: string;
+  doc_data?: Record<string, unknown>;
+  format_name?: string;
+}) {
+  return call<{
+    html: string;
+    pdf_base64: string;
+    pdf_error: string;
+    format_name: string;
+  }>(`${RS_BASE}.preview_rs_vente`, payload);
+}
+
+export function renderSpacePrintFormatPreview(payload: {
+  space_slug: string;
+  target_doctype: string;
+  html_code: string;
+  css_code?: string;
+  doc_name?: string;
+}) {
+  return call<{ html: string }>(
+    `${RS_BASE}.render_space_print_format_preview`,
+    payload
+  );
+}
+
+export interface RsSendDayBucket {
+  date: string;
+  total: number;
+  unsent: number;
+  docs: Record<string, unknown>[];
+}
+
+export interface RsSendMonthBucket {
+  month: string;
+  label: string;
+  total: number;
+  unsent: number;
+  days: RsSendDayBucket[];
+}
+
+export interface RsSendSummary {
+  total_count: number;
+  unsent_count: number;
+  months: RsSendMonthBucket[];
+}
+
+export function getRsVenteSendSummary(
+  space_slug: string,
+  exercice?: string | null
+) {
+  return call<RsSendSummary>(`${RS_BASE}.get_rs_vente_send_summary`, {
+    space_slug,
+    exercice: exercice || undefined,
+  });
+}
+
+export function sendRsVenteToErpnext(payload: {
+  space_slug: string;
+  names?: string[];
+  exercice?: string | null;
+}) {
+  return call<{
+    sent: { name: string; erpnext_rs_vente: string; mvt: string }[];
+    skipped: { name: string; erpnext_rs_vente: string }[];
+    errors: { name: string; error: string }[];
+  }>(`${RS_BASE}.send_rs_vente_to_erpnext`, payload);
 }

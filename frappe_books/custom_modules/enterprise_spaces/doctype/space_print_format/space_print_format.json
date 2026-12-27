@@ -1,0 +1,37 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "space",
+  "format_name",
+  "target_doctype",
+  "is_default",
+  "html_code",
+  "css_code"
+ ],
+ "fields": [
+  {"fieldname": "space", "fieldtype": "Link", "in_standard_filter": 1, "label": "Space", "options": "Books Space", "reqd": 1},
+  {"fieldname": "format_name", "fieldtype": "Data", "in_list_view": 1, "label": "Format Name", "reqd": 1},
+  {"default": "Space RS Vente", "fieldname": "target_doctype", "fieldtype": "Select", "in_list_view": 1, "label": "Target DocType", "options": "Space RS Vente\nSpace Sales Invoice\nSpace Purchase Invoice", "reqd": 1},
+  {"default": "0", "fieldname": "is_default", "fieldtype": "Check", "in_list_view": 1, "label": "Is Default"},
+  {"fieldname": "html_code", "fieldtype": "Code", "label": "Jinja HTML Code", "options": "HTML"},
+  {"fieldname": "css_code", "fieldtype": "Code", "label": "CSS Code", "options": "CSS"}
+ ],
+ "links": [],
+ "modified": "2026-12-27 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enterprise Spaces",
+ "name": "Space Print Format",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "System Manager"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "Books Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Books Enterprise Client"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "format_name"
+}

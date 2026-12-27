@@ -219,3 +219,45 @@ def get_active_space_bootinfo(user: str | None = None) -> dict:
 		"is_firm_manager": is_firm_manager(user),
 		"is_enterprise_client": CLIENT_ROLE in frappe.get_roles(user) and not is_firm_manager(user),
 	}
+
+
+EXERCICE_DEFAULT = "books_active_exercice"
+
+
+def get_space_exercices(space_slug: str) -> list[dict]:
+	"""Read fiscal years directly from ERPNext Exercice for the space's Entreprise."""
+	if not frappe.db.table_exists("Exercice"):
+		return []
+	entreprise = frappe.db.get_value("Books Space", space_slug, "entreprise")
+	if not entreprise:
+		return []
+	return frappe.get_all(
+		"Exercice",
+		filters={"entreprise": entreprise},
+		fields=["name", "annee", "libelle", "date_debut", "date_fin", "status"],
+		order_by="date_debut desc",
+	)
+
+
+def get_active_exercice(space_slug: str, user: str | None = None) -> str | None:
+	user = user or frappe.session.user
+	exercices = get_space_exercices(space_slug)
+	valid = {e["name"] for e in exercices}
+	saved = frappe.defaults.get_user_default(f"{EXERCICE_DEFAULT}:{space_slug}", user=user)
+	if saved and saved in valid:
+		return saved
+	# Pick latest Ouvert exercice if none explicitly chosen
+	for ex in exercices:
+		if ex.get("status") == "Ouvert":
+			return ex["name"]
+	return exercices[0]["name"] if exercices else None
+
+
+def set_active_exercice(space_slug: str, exercice: str, user: str | None = None) -> str:
+	user = user or frappe.session.user
+	require_space_access(space_slug, user)
+	valid = {e["name"] for e in get_space_exercices(space_slug)}
+	if exercice not in valid:
+		frappe.throw(_("Exercice {0} does not belong to this enterprise.").format(exercice))
+	frappe.defaults.set_user_default(f"{EXERCICE_DEFAULT}:{space_slug}", exercice, user=user)
+	return exercice

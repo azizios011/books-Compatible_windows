@@ -1,0 +1,45 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "space",
+  "series_name",
+  "target_doctype",
+  "company_code",
+  "journal_code",
+  "include_year",
+  "digits",
+  "current_value",
+  "is_default",
+  "preview"
+ ],
+ "fields": [
+  {"fieldname": "space", "fieldtype": "Link", "in_standard_filter": 1, "label": "Space", "options": "Books Space", "reqd": 1},
+  {"fieldname": "series_name", "fieldtype": "Data", "in_list_view": 1, "label": "Series Name", "reqd": 1},
+  {"default": "Space RS Vente", "fieldname": "target_doctype", "fieldtype": "Select", "in_list_view": 1, "label": "DocType", "options": "Space RS Vente\nSpace Sales Invoice\nSpace Purchase Invoice\nSpace Sales Payment\nSpace Purchase Payment", "reqd": 1},
+  {"fieldname": "company_code", "fieldtype": "Data", "in_list_view": 1, "label": "Company Code", "reqd": 1},
+  {"default": "AC", "fieldname": "journal_code", "fieldtype": "Data", "in_list_view": 1, "label": "Journal Code", "reqd": 1},
+  {"default": "1", "fieldname": "include_year", "fieldtype": "Check", "label": "Include Year"},
+  {"default": "5", "fieldname": "digits", "fieldtype": "Int", "label": "Digits"},
+  {"default": "0", "fieldname": "current_value", "fieldtype": "Int", "in_list_view": 1, "label": "Current Number"},
+  {"default": "1", "fieldname": "is_default", "fieldtype": "Check", "in_list_view": 1, "label": "Is Default"},
+  {"fieldname": "preview", "fieldtype": "Data", "in_list_view": 1, "label": "Preview", "read_only": 1}
+ ],
+ "links": [],
+ "modified": "2026-12-27 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Enterprise Spaces",
+ "name": "Space Number Series",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "System Manager"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "Books Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Books Enterprise Client"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "series_name"
+}

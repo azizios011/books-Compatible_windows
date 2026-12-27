@@ -37,6 +37,26 @@
           :menu-items="headerMenu"
         />
 
+        <!-- ERPNext Fiscal Year (Exercice) Selector — reads directly from ERPNext -->
+        <div v-if="bootstrap.exercices.length" class="px-2 pb-2">
+          <label class="mb-1 block px-1 text-[10px] font-medium uppercase tracking-wide text-ink-gray-4">
+            Exercice (ERPNext)
+          </label>
+          <select
+            :value="activeExercice || ''"
+            class="w-full rounded border border-outline-gray-2 bg-surface-base px-2 py-1 text-xs text-ink-gray-8 outline-none"
+            @change="onChangeExercice"
+          >
+            <option
+              v-for="ex in bootstrap.exercices"
+              :key="ex.name"
+              :value="ex.name"
+            >
+              {{ ex.libelle || ex.name }} ({{ ex.status }})
+            </option>
+          </select>
+        </div>
+
         <FrappeScrollArea class="min-h-0 flex-1" viewport-class="px-2 pt-0.5 pb-10">
           <div class="space-y-0.5">
             <FrappeSidebarItem
@@ -61,10 +81,10 @@
 
           <FrappeSidebarSection label="Sales">
             <FrappeSidebarItem
-              label="Quotation"
+              label="RS Vente"
               icon="lucide-file-text"
-              :active="isDocActive('Space Quotation')"
-              @click="openList('Space Quotation', 'Quotation')"
+              :active="view === 'rs_vente_list' || view === 'rs_vente_form'"
+              @click="openView('rs_vente_list')"
             />
             <FrappeSidebarItem
               label="Sales Invoice"
@@ -148,10 +168,16 @@
               @click="openList('Space Tax Template', 'Tax Template')"
             />
             <FrappeSidebarItem
+              label="Number Series"
+              icon="lucide-hash"
+              :active="view === 'number_series'"
+              @click="openView('number_series')"
+            />
+            <FrappeSidebarItem
               label="Print Format"
               icon="lucide-printer"
-              :active="isDocActive('Print Format')"
-              @click="openList('Print Format', 'Print Format')"
+              :active="view === 'print_format'"
+              @click="openView('print_format')"
             />
             <FrappeSidebarItem
               label="Settings"
@@ -171,6 +197,38 @@
         @navigate="onNavigate"
       />
       <CabinetPage v-else-if="view === 'cabinet'" />
+      <SpaceRsVenteListView
+        v-else-if="view === 'rs_vente_list'"
+        :space-slug="spaceSlug"
+        :active-exercice="activeExercice"
+        :bootstrap="bootstrap"
+        @create="openRsForm('')"
+        @open="openRsForm"
+        @open-number-series="openView('number_series')"
+        @refresh-bootstrap="refreshBootstrap"
+      />
+      <SpaceRsVenteFormView
+        v-else-if="view === 'rs_vente_form'"
+        :space-slug="spaceSlug"
+        :doc-name="activeRsName"
+        :active-exercice="activeExercice"
+        :bootstrap="bootstrap"
+        @back="openView('rs_vente_list')"
+        @saved="(name) => (activeRsName = name)"
+        @open-number-series="openView('number_series')"
+        @refresh-bootstrap="refreshBootstrap"
+      />
+      <SpacePrintFormatView
+        v-else-if="view === 'print_format'"
+        :space-slug="spaceSlug"
+        @refresh-bootstrap="refreshBootstrap"
+      />
+      <SpaceNumberSeriesView
+        v-else-if="view === 'number_series'"
+        :space-slug="spaceSlug"
+        :default-company-code="String(bootstrap.space.entreprise || spaceSlug).toUpperCase()"
+        @refresh-bootstrap="refreshBootstrap"
+      />
       <SpaceCoaView
         v-else-if="view === 'coa'"
         :space-slug="spaceSlug"
@@ -224,15 +282,24 @@ import {
   Spinner as FrappeSpinner,
   type DropdownOptions,
 } from 'frappe-ui';
+import { showToast } from 'src/utils/interactive';
 import { deskTheme, setDeskTheme } from 'src/utils/theme';
 import { computed, onMounted, ref } from 'vue';
 import CabinetPage from './CabinetPage.vue';
-import { getSpaceBootstrap, type SpaceBootstrap } from './spaceApi';
+import {
+  getSpaceBootstrap,
+  selectSpaceExercice,
+  type SpaceBootstrap,
+} from './spaceApi';
 import SpaceCoaView from './views/SpaceCoaView.vue';
 import SpaceDashboardView from './views/SpaceDashboardView.vue';
 import SpaceFormView from './views/SpaceFormView.vue';
 import SpaceListView from './views/SpaceListView.vue';
+import SpaceNumberSeriesView from './views/SpaceNumberSeriesView.vue';
+import SpacePrintFormatView from './views/SpacePrintFormatView.vue';
 import SpaceReportView from './views/SpaceReportView.vue';
+import SpaceRsVenteFormView from './views/SpaceRsVenteFormView.vue';
+import SpaceRsVenteListView from './views/SpaceRsVenteListView.vue';
 import SpaceSettingsView from './views/SpaceSettingsView.vue';
 
 const props = defineProps<{ spaceSlug: string }>();
@@ -240,11 +307,25 @@ const props = defineProps<{ spaceSlug: string }>();
 const loading = ref(true);
 const loadError = ref('');
 const bootstrap = ref<SpaceBootstrap | null>(null);
+const activeExercice = ref<string | null>(null);
 
-const view = ref<'dashboard' | 'cabinet' | 'list' | 'form' | 'coa' | 'report' | 'settings'>('dashboard');
+const view = ref<
+  | 'dashboard'
+  | 'cabinet'
+  | 'rs_vente_list'
+  | 'rs_vente_form'
+  | 'print_format'
+  | 'number_series'
+  | 'list'
+  | 'form'
+  | 'coa'
+  | 'report'
+  | 'settings'
+>('dashboard');
 const activeDoctype = ref('Space Sales Invoice');
 const activeTitle = ref('Sales Invoice');
 const activeDocName = ref('');
+const activeRsName = ref('');
 const activeReport = ref<'General Ledger' | 'Trial Balance' | 'Balance Sheet'>('General Ledger');
 
 const user = window.frappe.boot?.user?.name ?? '';
@@ -307,8 +388,22 @@ function isDocActive(dt: string) {
   return (view.value === 'list' || view.value === 'form') && activeDoctype.value === dt;
 }
 
-function openView(target: 'dashboard' | 'cabinet' | 'coa' | 'settings') {
+function openView(
+  target:
+    | 'dashboard'
+    | 'cabinet'
+    | 'rs_vente_list'
+    | 'print_format'
+    | 'number_series'
+    | 'coa'
+    | 'settings'
+) {
   view.value = target;
+}
+
+function openRsForm(name: string) {
+  activeRsName.value = name;
+  view.value = 'rs_vente_form';
 }
 
 function openList(dt: string, title: string) {
@@ -338,8 +433,17 @@ function onNavigate(target: Record<string, string>) {
   }
 }
 
+async function onChangeExercice(event: Event) {
+  const val = (event.target as HTMLSelectElement).value;
+  if (!val) return;
+  const res = await selectSpaceExercice(props.spaceSlug, val);
+  activeExercice.value = res.active_exercice;
+  showToast({ type: 'success', message: `Switched Exercice to ${val}` });
+}
+
 async function refreshBootstrap() {
   bootstrap.value = await getSpaceBootstrap(props.spaceSlug);
+  activeExercice.value = bootstrap.value.active_exercice ?? null;
 }
 
 onMounted(async () => {
