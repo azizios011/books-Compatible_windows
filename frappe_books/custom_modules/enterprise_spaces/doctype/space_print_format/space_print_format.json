@@ -33,7 +33,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Target DocType",
-   "options": "Space RS Vente\nSpace Sales Invoice\nSpace Releve Vente\nSpace Purchase Invoice",
+   "options": "Space RS Vente\nSpace Sales Invoice\nSpace Releve Vente\nSpace RS Achat\nSpace Purchase Invoice\nSpace Releve Achat",
    "reqd": 1
   },
   {

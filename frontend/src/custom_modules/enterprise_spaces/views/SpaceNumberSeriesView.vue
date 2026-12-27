@@ -59,10 +59,11 @@
             class="w-full rounded border border-outline-gray-2 bg-surface-base px-3 py-1.5 text-sm text-ink-gray-9"
           >
             <option value="Space RS Vente">Space RS Vente</option>
-            <option value="Space Sales Invoice">Space Sales Invoice</option>
-            <option value="Space Purchase Invoice">Space Purchase Invoice</option>
-            <option value="Space Sales Payment">Space Sales Payment</option>
-            <option value="Space Purchase Payment">Space Purchase Payment</option>
+            <option value="Space Sales Invoice">Space Sales Invoice (Facture Vente)</option>
+            <option value="Space Releve Vente">Space Releve Vente</option>
+            <option value="Space RS Achat">Space RS Achat</option>
+            <option value="Space Purchase Invoice">Space Purchase Invoice (Facture Achat)</option>
+            <option value="Space Releve Achat">Space Releve Achat</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-3">

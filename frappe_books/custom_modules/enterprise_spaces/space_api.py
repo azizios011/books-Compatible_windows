@@ -36,6 +36,9 @@ ALLOWED_SPACE_DOCTYPES = {
 	"Space RS Vente",
 	"Space Releve Vente",
 	"Space Client",
+	"Space RS Achat",
+	"Space Releve Achat",
+	"Space Fournisseur",
 	"Space Sales Invoice",
 	"Space Sales Payment",
 	"Space Supplier",
@@ -55,11 +58,14 @@ DOCTYPE_LIST_FIELDS = {
 	"Space RS Vente": ["name", "mvt", "posting_date", "payer_name", "reference_number", "total_ttc", "total_retenue", "status", "erpnext_rs_vente", "exercice"],
 	"Space Releve Vente": ["name", "mvt", "posting_date", "reference_number", "period_label", "row_count", "total_ht", "total_tva", "total_ttc", "status", "erpnext_releve_vente", "exercice"],
 	"Space Client": ["name", "account", "client_name", "tax_id", "erpnext_client"],
+	"Space RS Achat": ["name", "mvt", "posting_date", "beneficiary_name", "reference_number", "total_ttc", "total_retenue", "status", "erpnext_rs_achat", "exercice"],
+	"Space Releve Achat": ["name", "mvt", "posting_date", "reference_number", "period_label", "row_count", "total_ht", "total_tva", "total_ttc", "rs_eligible_count", "status", "erpnext_releve_achat", "exercice"],
+	"Space Fournisseur": ["name", "account", "fournisseur_name", "tax_id", "erpnext_fournisseur"],
 	"Space Quotation": ["name", "customer", "posting_date", "status", "net_total", "total_taxes", "grand_total", "docstatus"],
 	"Space Sales Invoice": ["name", "mvt", "customer", "client_name", "posting_date", "due_date", "reference_number", "total_ttc", "grand_total", "outstanding_amount", "status", "erpnext_facture_vente", "exercice", "docstatus"],
 	"Space Sales Payment": ["name", "customer", "posting_date", "mode_of_payment", "amount", "sales_invoice", "status", "docstatus"],
 	"Space Supplier": ["name", "supplier_name", "tax_id", "email", "phone", "payable_account"],
-	"Space Purchase Invoice": ["name", "supplier", "posting_date", "due_date", "status", "grand_total", "outstanding_amount", "docstatus"],
+	"Space Purchase Invoice": ["name", "mvt", "supplier", "supplier_name_ocr", "posting_date", "due_date", "reference_number", "total_ttc", "grand_total", "outstanding_amount", "status", "erpnext_facture_achat", "exercice", "docstatus"],
 	"Space Purchase Payment": ["name", "supplier", "posting_date", "mode_of_payment", "amount", "purchase_invoice", "status", "docstatus"],
 	"Space GL Entry": ["name", "posting_date", "account", "debit", "credit", "voucher_type", "voucher_no", "party"],
 }
@@ -126,10 +132,10 @@ def get_space_bootstrap(space_slug: str) -> dict:
 	)
 	erpnext_coa = get_erpnext_chart_of_accounts(space_slug)
 	suppliers = frappe.get_all(
-		"Space Supplier",
+		"Space Fournisseur",
 		filters={"space": space_slug},
-		fields=["name", "supplier_name", "tax_id", "payable_account"],
-		order_by="supplier_name asc",
+		fields=["name", "fournisseur_name", "account", "tax_id", "erpnext_fournisseur"],
+		order_by="fournisseur_name asc",
 		limit_page_length=500,
 	)
 	exercices = get_space_exercices(space_slug)
@@ -186,7 +192,7 @@ def list_space_docs(
 	_check_doctype(doctype)
 	fields = DOCTYPE_LIST_FIELDS.get(doctype, ["name", "modified"])
 	filters: dict = {"space": space_slug}
-	if exercice and doctype in ("Space RS Vente", "Space Sales Invoice", "Space Releve Vente"):
+	if exercice and doctype in ("Space RS Vente", "Space Sales Invoice", "Space Releve Vente", "Space RS Achat", "Space Purchase Invoice", "Space Releve Achat"):
 		filters["exercice"] = exercice
 	or_filters = None
 	if search.strip():

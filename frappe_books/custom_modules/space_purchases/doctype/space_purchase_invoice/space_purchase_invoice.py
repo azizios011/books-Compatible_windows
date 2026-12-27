@@ -1,56 +1,164 @@
+import os
+from urllib.parse import urlparse
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt
+from frappe.utils import flt, getdate
 
-from frappe_books.custom_modules.space_accounting.ledger import (
-	cancel_gl_entries,
-	compute_invoice_totals,
-	get_space_precision,
-	get_tax_breakdown,
-	post_gl_entries,
-)
+from frappe_books.custom_modules.space_accounting.ledger import cancel_gl_entries, post_gl_entries
+
+
+def _attachment_name(url: str | None) -> str:
+	if not url:
+		return ""
+	return os.path.basename(urlparse(url).path)
 
 
 class SpacePurchaseInvoice(Document):
+	def autoname(self):
+		if self.mvt:
+			self.name = self.mvt
+			return
+		series_name = self.number_series
+		if not series_name and self.space:
+			series_name = frappe.db.get_value(
+				"Space Number Series",
+				{"space": self.space, "target_doctype": "Space Purchase Invoice", "is_default": 1},
+				"name",
+			) or frappe.db.get_value(
+				"Space Number Series",
+				{"space": self.space, "target_doctype": "Space Purchase Invoice"},
+				"name",
+			)
+		if series_name and frappe.db.exists("Space Number Series", series_name):
+			series_doc = frappe.get_doc("Space Number Series", series_name)
+			year = getdate(self.posting_date).year if self.posting_date else None
+			if self.fiscal_year and str(self.fiscal_year).isdigit():
+				year = int(self.fiscal_year)
+			self.mvt = series_doc.next_number(year=year)
+			self.number_series = series_name
+			self.name = self.mvt
+			return
+		from frappe.model.naming import make_autoname
+
+		yr = getdate(self.posting_date).year if self.posting_date else 2026
+		prefix = (self.space or "ENT").upper()
+		self.mvt = make_autoname(f"{prefix}-AC-{yr}-.#####")
+		self.name = self.mvt
+
 	def validate(self):
+		self.file_name = _attachment_name(self.attachment)
+		if not self.mvt:
+			self.mvt = self.name
 		settings = frappe.db.get_value(
 			"Space Settings",
 			self.space,
-			["default_payable_account", "default_expense_account"],
+			["company_name", "tax_id", "address", "default_payable_account", "default_expense_account"],
 			as_dict=True,
 		) or {}
+
+		if not self.client_name:
+			self.client_name = settings.get("company_name")
+			self.client_mf = self.client_mf or settings.get("tax_id")
+			self.client_address = self.client_address or settings.get("address")
+
+		if self.supplier and not self.supplier_name_ocr:
+			sup = frappe.db.get_value("Space Fournisseur", self.supplier, ["fournisseur_name", "tax_id"], as_dict=True)
+			if sup:
+				self.supplier_name_ocr = sup.get("fournisseur_name")
+				self.supplier_mf = self.supplier_mf or sup.get("tax_id")
+
 		if not self.credit_to:
-			sup_acc = frappe.db.get_value("Space Supplier", self.supplier, "payable_account")
-			self.credit_to = sup_acc or settings.get("default_payable_account")
-		compute_invoice_totals(
-			self,
-			item_account_field="expense_account",
-			default_account=settings.get("default_expense_account"),
-		)
+			self.credit_to = settings.get("default_payable_account")
+
+		self._calculate_totals(default_expense=settings.get("default_expense_account"))
+
+	def _calculate_totals(self, default_expense: str | None = None):
+		items = self.get("items") or []
+		timbre = flt(self.timbre_fiscal, 3)
+
+		if items:
+			brut = remise = net_ht = dc_total = tva_base_total = tva = 0.0
+			by_rate: dict[float, dict[str, float]] = {}
+			for row in items:
+				if row.get("item"):
+					meta = frappe.db.get_value("Space Item", row.item, ["item_code", "item_name", "uom", "standard_rate", "expense_account"], as_dict=True)
+					if meta:
+						row.ref = row.ref or meta.item_code
+						row.designation = row.designation or meta.item_name
+						row.unit = row.unit or meta.uom
+						if not flt(row.pu_brut):
+							row.pu_brut = flt(meta.standard_rate, 3)
+						if not row.expense_account:
+							row.expense_account = meta.expense_account or default_expense
+				elif not row.expense_account and default_expense:
+					row.expense_account = default_expense
+
+				qty = flt(row.qty)
+				pu_brut = flt(row.pu_brut, 3)
+				rem_pct = flt(row.rem_pct)
+				dc_pct = flt(row.dc_pct)
+				tva_pct = flt(row.tva_pct)
+
+				rb = qty * pu_brut
+				rr = rb * (rem_pct / 100.0)
+				rn = rb - rr
+				rdc = rn * (dc_pct / 100.0)
+				rbase = rn + rdc
+				rtva = rbase * (tva_pct / 100.0)
+				rttc = rbase + rtva
+
+				row.net_ht = flt(rn, 3)
+				row.total_ttc = flt(rttc, 3)
+
+				brut += rb
+				remise += rr
+				net_ht += rn
+				dc_total += rdc
+				tva_base_total += rbase
+				tva += rtva
+
+				rate_key = flt(tva_pct, 2)
+				bucket = by_rate.setdefault(rate_key, {"base": 0.0, "tax": 0.0})
+				bucket["base"] += rbase
+				bucket["tax"] += rtva
+
+			self.total_brut_ht = flt(brut, 3)
+			self.total_remise = flt(remise, 3)
+			self.total_net_ht = flt(net_ht, 3)
+			self.total_dc = flt(dc_total, 3)
+			self.total_tva_base = flt(tva_base_total, 3)
+			self.total_tva = flt(tva, 3)
+			self.total_ttc = flt(tva_base_total + tva + timbre, 3)
+
+			self.set("taxes", [])
+			for rate_key in sorted(by_rate.keys()):
+				bucket = by_rate[rate_key]
+				self.append("taxes", {"rate": rate_key, "base_amount": flt(bucket["base"], 3), "tax_amount": flt(bucket["tax"], 3)})
+
+		self.net_total = flt(self.total_net_ht, 3)
+		self.total_taxes = flt(flt(self.total_dc, 3) + flt(self.total_tva, 3) + timbre, 3)
+		self.grand_total = flt(self.total_ttc, 3)
+		if self.docstatus == 0:
+			self.outstanding_amount = self.grand_total
 
 	def on_submit(self):
 		if not self.credit_to:
 			frappe.throw(_("Payable Account is required before submitting."))
-		precision = get_space_precision(self.space)
-		entries = [
-			{
-				"account": self.credit_to,
-				"debit": 0,
-				"credit": flt(self.grand_total, precision),
-				"party_type": "Space Supplier",
-				"party": self.supplier,
-			}
-		]
+		default_exp = frappe.db.get_value("Space Settings", self.space, "default_expense_account")
+		tax_acc = frappe.db.get_value("Space Account", {"space": self.space, "account_type": "Tax", "is_group": 0}, "name") or default_exp
+		entries = [{"account": self.credit_to, "debit": 0, "credit": flt(self.grand_total, 3), "party_type": "Space Fournisseur", "party": self.supplier or self.supplier_name_ocr}]
 		for row in self.items or []:
-			if not row.expense_account:
+			acc = row.expense_account or default_exp
+			if not acc:
 				frappe.throw(_("Expense Account is required on item row {0}.").format(row.idx))
-			entries.append({"account": row.expense_account, "debit": flt(row.amount, precision), "credit": 0})
-		for tax_acc, tax_amt in get_tax_breakdown(self, precision):
-			entries.append({"account": tax_acc, "debit": tax_amt, "credit": 0})
-
+			entries.append({"account": acc, "debit": flt(row.net_ht, 3), "credit": 0})
+		extra = flt(self.total_dc, 3) + flt(self.total_tva, 3) + flt(self.timbre_fiscal, 3)
+		if extra > 0 and tax_acc:
+			entries.append({"account": tax_acc, "debit": extra, "credit": 0})
 		post_gl_entries(self.space, str(self.posting_date), self.doctype, self.name, entries)
-		self.db_set({"status": "Unpaid", "outstanding_amount": flt(self.grand_total, precision)})
+		self.db_set({"status": "Unpaid", "outstanding_amount": flt(self.grand_total, 3)})
 
 	def on_cancel(self):
 		cancel_gl_entries(self.space, self.doctype, self.name)

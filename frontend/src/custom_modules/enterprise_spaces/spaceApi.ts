@@ -44,6 +44,8 @@ export interface SpacePartyRow {
   customer_name?: string;
   client_name?: string;
   supplier_name?: string;
+  fournisseur_name?: string;
+  erpnext_fournisseur?: string | null;
   account?: string | null;
   erpnext_client?: string | null;
   tax_id?: string;
@@ -413,4 +415,40 @@ export function syncSpaceClientToErpnext(space_slug: string, name: string) {
     space_slug,
     name,
   });
+}
+
+const AC_BASE = 'frappe_books.custom_modules.enterprise_spaces.achat_service';
+
+export function previewRsAchat(payload: { space_slug: string; name?: string; doc_data?: Record<string, unknown>; format_name?: string }) {
+  return call<{ html: string; pdf_base64: string; pdf_error: string; format_name: string }>(`${AC_BASE}.preview_rs_achat`, payload);
+}
+export function getRsAchatSendSummary(space_slug: string, exercice?: string | null) {
+  return call<RsSendSummary>(`${AC_BASE}.get_rs_achat_send_summary`, { space_slug, exercice: exercice || undefined });
+}
+export function sendRsAchatToErpnext(payload: { space_slug: string; names?: string[]; exercice?: string | null }) {
+  return call<{ sent: { name: string; erpnext_doc: string; mvt: string }[]; skipped: { name: string; erpnext_doc: string }[]; errors: { name: string; error: string }[] }>(`${AC_BASE}.send_rs_achat_to_erpnext`, payload);
+}
+
+export function previewFactureAchat(payload: { space_slug: string; name?: string; doc_data?: Record<string, unknown>; format_name?: string }) {
+  return call<{ html: string; pdf_base64: string; pdf_error: string; format_name: string }>(`${AC_BASE}.preview_facture_achat`, payload);
+}
+export function getFactureAchatSendSummary(space_slug: string, exercice?: string | null) {
+  return call<RsSendSummary>(`${AC_BASE}.get_facture_achat_send_summary`, { space_slug, exercice: exercice || undefined });
+}
+export function sendFactureAchatToErpnext(payload: { space_slug: string; names?: string[]; exercice?: string | null }) {
+  return call<{ sent: { name: string; erpnext_doc: string; mvt: string }[]; skipped: { name: string; erpnext_doc: string }[]; errors: { name: string; error: string }[] }>(`${AC_BASE}.send_facture_achat_to_erpnext`, payload);
+}
+
+export function previewReleveAchat(payload: { space_slug: string; name?: string; doc_data?: Record<string, unknown>; format_name?: string }) {
+  return call<{ html: string; pdf_base64: string; pdf_error: string; format_name: string }>(`${AC_BASE}.preview_releve_achat`, payload);
+}
+export function getReleveAchatSendSummary(space_slug: string, exercice?: string | null) {
+  return call<RsSendSummary>(`${AC_BASE}.get_releve_achat_send_summary`, { space_slug, exercice: exercice || undefined });
+}
+export function sendReleveAchatToErpnext(payload: { space_slug: string; names?: string[]; exercice?: string | null }) {
+  return call<{ sent: { name: string; erpnext_doc: string; mvt: string }[]; skipped: { name: string; erpnext_doc: string }[]; errors: { name: string; error: string }[] }>(`${AC_BASE}.send_releve_achat_to_erpnext`, payload);
+}
+
+export function syncSpaceFournisseurToErpnext(space_slug: string, name: string) {
+  return call<Record<string, unknown>>(`${AC_BASE}.sync_space_fournisseur_to_erpnext`, { space_slug, name });
 }

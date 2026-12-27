@@ -1,0 +1,25 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 20:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": ["rate", "base_amount", "tax_amount"],
+ "fields": [
+  {"default": "19", "fieldname": "rate", "fieldtype": "Percent", "in_list_view": 1, "label": "Taux %"},
+  {"default": "0", "fieldname": "base_amount", "fieldtype": "Float", "in_list_view": 1, "label": "Base (Net+DC)", "precision": "3"},
+  {"default": "0", "fieldname": "tax_amount", "fieldtype": "Float", "in_list_view": 1, "label": "Montant TVA", "precision": "3"}
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-27 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Space Purchases",
+ "name": "Space Purchase Invoice Tax",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "states": []
+}

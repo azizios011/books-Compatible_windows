@@ -64,8 +64,11 @@
           class="rounded border border-outline-gray-2 bg-surface-base px-3 py-1.5 text-sm text-ink-gray-9"
         >
           <option value="Space RS Vente">Space RS Vente</option>
-          <option value="Space Sales Invoice">Space Sales Invoice</option>
-          <option value="Space Purchase Invoice">Space Purchase Invoice</option>
+          <option value="Space Sales Invoice">Space Sales Invoice (Facture Vente)</option>
+          <option value="Space Releve Vente">Space Releve Vente</option>
+          <option value="Space RS Achat">Space RS Achat</option>
+          <option value="Space Purchase Invoice">Space Purchase Invoice (Facture Achat)</option>
+          <option value="Space Releve Achat">Space Releve Achat</option>
         </select>
         <label class="flex items-center gap-2 text-xs text-ink-gray-7">
           <input v-model="form.is_default" type="checkbox" :true-value="1" :false-value="0" />

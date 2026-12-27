@@ -1,0 +1,29 @@
+{
+ "actions": [],
+ "creation": "2026-12-27 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["space", "account", "fournisseur_name", "tax_id", "erpnext_fournisseur"],
+ "fields": [
+  {"fieldname": "space", "fieldtype": "Link", "in_standard_filter": 1, "label": "Space", "options": "Books Space", "reqd": 1},
+  {"fieldname": "account", "fieldtype": "Link", "in_list_view": 1, "label": "Compte (ERPNext Chart of Account)", "options": "Chart of Account"},
+  {"fieldname": "fournisseur_name", "fieldtype": "Data", "in_list_view": 1, "label": "Supplier Name", "reqd": 1},
+  {"fieldname": "tax_id", "fieldtype": "Data", "in_list_view": 1, "label": "Tax ID (Matricule Fiscal)"},
+  {"fieldname": "erpnext_fournisseur", "fieldtype": "Data", "label": "ERPNext Fournisseur", "read_only": 1}
+ ],
+ "links": [],
+ "modified": "2026-12-27 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Space Purchases",
+ "name": "Space Fournisseur",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "System Manager"},
+  {"create": 1, "delete": 1, "read": 1, "write": 1, "role": "Books Manager"},
+  {"create": 1, "read": 1, "write": 1, "role": "Books Enterprise Client"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "fournisseur_name"
+}
