@@ -127,8 +127,10 @@ def seed_space_defaults(space_slug: str) -> None:
 	"""Idempotently seed Space Account COA, Space Settings, Modes of Payment, and Tax Templates."""
 	space = frappe.get_doc("Books Space", space_slug)
 	from frappe_books.custom_modules.enterprise_spaces.rs_vente_service import ensure_rs_vente_print_format_and_series
+	from frappe_books.custom_modules.enterprise_spaces.facture_vente_service import ensure_facture_vente_print_format_and_series
 
 	ensure_rs_vente_print_format_and_series(space_slug)
+	ensure_facture_vente_print_format_and_series(space_slug)
 	if frappe.db.exists("Space Settings", space_slug):
 		return
 

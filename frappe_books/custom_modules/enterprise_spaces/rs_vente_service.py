@@ -255,6 +255,21 @@ def render_space_print_format_preview(
 				"total_servi": 1154.3,
 			}
 
+	if target_doctype == "Space Sales Invoice" and not latest and not doc_name:
+		doc_dict = {
+			"name": f"{space_slug.upper()}-VT-2026-00001",
+			"mvt": f"{space_slug.upper()}-VT-2026-00001",
+			"posting_date": nowdate(),
+			"reference_number": "FV-2026-001",
+			"enterprise_name": space.get("title"),
+			"client_name": "Client Exemple SARL",
+			"client_mf": "1234567A/A/M/000",
+			"fiscal_year": "2026",
+			"payment_mode": "VIREMENT",
+			"items": [{"ref": "ART-01", "designation": "Prestation", "unit": "Un.", "qty": 1, "pu_brut": 1000, "rem_pct": 0, "net_ht": 1000, "tva_pct": 19, "total_ttc": 1190}],
+			"taxes": [{"charge_type": "TVA", "rate": 19, "base_amount": 1000, "tax_amount": 190}],
+			"total_brut_ht": 1000, "total_remise": 0, "total_net_ht": 1000, "total_tva": 190, "timbre_fiscal": 1.0, "total_ttc": 1191.0,
+		}
 	template = html_code or DEFAULT_RS_VENTE_JINJA
 	if css_code.strip():
 		template = f"<style>{css_code}</style>\n{template}"

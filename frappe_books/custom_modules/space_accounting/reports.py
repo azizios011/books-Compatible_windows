@@ -34,7 +34,7 @@ def get_space_dashboard_data(space: str) -> dict:
 	recent_sales = frappe.get_all(
 		"Space Sales Invoice",
 		filters={"space": space},
-		fields=["name", "customer", "posting_date", "grand_total", "outstanding_amount", "status"],
+		fields=["name", "mvt", "customer", "client_name", "posting_date", "grand_total", "outstanding_amount", "status"],
 		order_by="modified desc",
 		limit_page_length=6,
 	)

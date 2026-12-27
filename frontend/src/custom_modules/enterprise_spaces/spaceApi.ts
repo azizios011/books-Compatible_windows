@@ -314,3 +314,41 @@ export function sendRsVenteToErpnext(payload: {
     errors: { name: string; error: string }[];
   }>(`${RS_BASE}.send_rs_vente_to_erpnext`, payload);
 }
+
+const FV_BASE = 'frappe_books.custom_modules.enterprise_spaces.facture_vente_service';
+
+export function previewFactureVente(payload: {
+  space_slug: string;
+  name?: string;
+  doc_data?: Record<string, unknown>;
+  format_name?: string;
+}) {
+  return call<{
+    html: string;
+    pdf_base64: string;
+    pdf_error: string;
+    format_name: string;
+  }>(`${FV_BASE}.preview_facture_vente`, payload);
+}
+
+export function getFactureVenteSendSummary(
+  space_slug: string,
+  exercice?: string | null
+) {
+  return call<RsSendSummary>(`${FV_BASE}.get_facture_vente_send_summary`, {
+    space_slug,
+    exercice: exercice || undefined,
+  });
+}
+
+export function sendFactureVenteToErpnext(payload: {
+  space_slug: string;
+  names?: string[];
+  exercice?: string | null;
+}) {
+  return call<{
+    sent: { name: string; erpnext_facture_vente: string; mvt: string }[];
+    skipped: { name: string; erpnext_facture_vente: string }[];
+    errors: { name: string; error: string }[];
+  }>(`${FV_BASE}.send_facture_vente_to_erpnext`, payload);
+}

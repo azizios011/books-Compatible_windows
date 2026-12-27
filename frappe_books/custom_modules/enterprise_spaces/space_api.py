@@ -52,7 +52,7 @@ DOCTYPE_LIST_FIELDS = {
 	"Space Number Series": ["name", "series_name", "target_doctype", "company_code", "journal_code", "current_value", "is_default", "preview"],
 	"Space RS Vente": ["name", "mvt", "posting_date", "payer_name", "reference_number", "total_ttc", "total_retenue", "status", "erpnext_rs_vente", "exercice"],
 	"Space Quotation": ["name", "customer", "posting_date", "status", "net_total", "total_taxes", "grand_total", "docstatus"],
-	"Space Sales Invoice": ["name", "customer", "posting_date", "due_date", "status", "grand_total", "outstanding_amount", "docstatus"],
+	"Space Sales Invoice": ["name", "mvt", "customer", "client_name", "posting_date", "due_date", "reference_number", "total_ttc", "grand_total", "outstanding_amount", "status", "erpnext_facture_vente", "exercice", "docstatus"],
 	"Space Sales Payment": ["name", "customer", "posting_date", "mode_of_payment", "amount", "sales_invoice", "status", "docstatus"],
 	"Space Supplier": ["name", "supplier_name", "tax_id", "email", "phone", "payable_account"],
 	"Space Purchase Invoice": ["name", "supplier", "posting_date", "due_date", "status", "grand_total", "outstanding_amount", "docstatus"],
@@ -180,7 +180,7 @@ def list_space_docs(
 	_check_doctype(doctype)
 	fields = DOCTYPE_LIST_FIELDS.get(doctype, ["name", "modified"])
 	filters: dict = {"space": space_slug}
-	if exercice and doctype == "Space RS Vente":
+	if exercice and doctype in ("Space RS Vente", "Space Sales Invoice"):
 		filters["exercice"] = exercice
 	or_filters = None
 	if search.strip():

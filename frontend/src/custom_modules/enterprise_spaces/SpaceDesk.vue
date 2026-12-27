@@ -89,8 +89,8 @@
             <FrappeSidebarItem
               label="Sales Invoice"
               icon="lucide-receipt"
-              :active="isDocActive('Space Sales Invoice')"
-              @click="openList('Space Sales Invoice', 'Sales Invoice')"
+              :active="view === 'sales_invoice_list' || view === 'sales_invoice_form'"
+              @click="openView('sales_invoice_list')"
             />
             <FrappeSidebarItem
               label="Sales Payment"
@@ -218,6 +218,27 @@
         @open-number-series="openView('number_series')"
         @refresh-bootstrap="refreshBootstrap"
       />
+      <SpaceSalesInvoiceListView
+        v-else-if="view === 'sales_invoice_list'"
+        :space-slug="spaceSlug"
+        :active-exercice="activeExercice"
+        :bootstrap="bootstrap"
+        @create="openSalesInvoiceForm('')"
+        @open="openSalesInvoiceForm"
+        @open-number-series="openView('number_series')"
+        @refresh-bootstrap="refreshBootstrap"
+      />
+      <SpaceSalesInvoiceFormView
+        v-else-if="view === 'sales_invoice_form'"
+        :space-slug="spaceSlug"
+        :doc-name="activeSalesInvoiceName"
+        :active-exercice="activeExercice"
+        :bootstrap="bootstrap"
+        @back="openView('sales_invoice_list')"
+        @saved="(name) => (activeSalesInvoiceName = name)"
+        @open-number-series="openView('number_series')"
+        @refresh-bootstrap="refreshBootstrap"
+      />
       <SpacePrintFormatView
         v-else-if="view === 'print_format'"
         :space-slug="spaceSlug"
@@ -300,6 +321,8 @@ import SpacePrintFormatView from './views/SpacePrintFormatView.vue';
 import SpaceReportView from './views/SpaceReportView.vue';
 import SpaceRsVenteFormView from './views/SpaceRsVenteFormView.vue';
 import SpaceRsVenteListView from './views/SpaceRsVenteListView.vue';
+import SpaceSalesInvoiceFormView from './views/SpaceSalesInvoiceFormView.vue';
+import SpaceSalesInvoiceListView from './views/SpaceSalesInvoiceListView.vue';
 import SpaceSettingsView from './views/SpaceSettingsView.vue';
 
 const props = defineProps<{ spaceSlug: string }>();
@@ -314,6 +337,8 @@ const view = ref<
   | 'cabinet'
   | 'rs_vente_list'
   | 'rs_vente_form'
+  | 'sales_invoice_list'
+  | 'sales_invoice_form'
   | 'print_format'
   | 'number_series'
   | 'list'
@@ -326,6 +351,7 @@ const activeDoctype = ref('Space Sales Invoice');
 const activeTitle = ref('Sales Invoice');
 const activeDocName = ref('');
 const activeRsName = ref('');
+const activeSalesInvoiceName = ref('');
 const activeReport = ref<'General Ledger' | 'Trial Balance' | 'Balance Sheet'>('General Ledger');
 
 const user = window.frappe.boot?.user?.name ?? '';
@@ -393,6 +419,7 @@ function openView(
     | 'dashboard'
     | 'cabinet'
     | 'rs_vente_list'
+    | 'sales_invoice_list'
     | 'print_format'
     | 'number_series'
     | 'coa'
@@ -404,6 +431,11 @@ function openView(
 function openRsForm(name: string) {
   activeRsName.value = name;
   view.value = 'rs_vente_form';
+}
+
+function openSalesInvoiceForm(name: string) {
+  activeSalesInvoiceName.value = name;
+  view.value = 'sales_invoice_form';
 }
 
 function openList(dt: string, title: string) {
@@ -424,6 +456,11 @@ function openReport(name: 'General Ledger' | 'Trial Balance' | 'Balance Sheet') 
 }
 
 function onNavigate(target: Record<string, string>) {
+  if (target.doctype === 'Space Sales Invoice') {
+    if (target.view === 'list') openView('sales_invoice_list');
+    else openSalesInvoiceForm(target.name || '');
+    return;
+  }
   if (target.view === 'list' && target.doctype) {
     openList(target.doctype, target.doctype.replace(/^Space /, ''));
   } else if (target.view === 'form' && target.doctype) {
