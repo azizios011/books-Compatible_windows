@@ -54,7 +54,9 @@ def _resolve_email(explicit_email: str | None, slug: str) -> str:
 
 def _load_standard_chart_nodes() -> list[dict]:
 	"""Load standard COA tree from frappe_books/data/charts/standardCOA.json."""
-	path = Path(frappe.get_app_path("frappe_books", "data", "charts", "standardCOA.json"))
+	from frappe_books.coa import CHART_DIRECTORY
+
+	path = CHART_DIRECTORY / "standardCOA.json"
 	tree = json.loads(path.read_text(encoding="utf-8"))
 	meta_keys = {"accountType", "accountNumber", "rootType", "isGroup"}
 	nodes: list[dict] = []
