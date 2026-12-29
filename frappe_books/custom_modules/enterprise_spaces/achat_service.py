@@ -398,3 +398,79 @@ def sync_space_fournisseur_to_erpnext(space_slug: str, name: str) -> dict:
 	erp_sup.insert(ignore_permissions=True)
 	doc.db_set("erpnext_fournisseur", erp_sup.name, update_modified=True)
 	return doc.as_dict()
+
+@frappe.whitelist(methods=["POST"])
+def create_releve_achat_from_invoices(
+	space_slug: str,
+	invoice_names: list[str] | str,
+	period_label: str = "",
+	exercice: str | None = None,
+) -> dict:
+	"""Create a Space Releve Achat grouping the selected Space Purchase Invoices."""
+	import json
+
+	require_space_access(space_slug)
+	if isinstance(invoice_names, str):
+		invoice_names = json.loads(invoice_names)
+	names = list(dict.fromkeys(str(n).strip() for n in (invoice_names or []) if str(n).strip()))
+	if not names:
+		frappe.throw(_("Select at least one Facture Achat."))
+
+	invoices = []
+	for name in names:
+		if not frappe.db.exists("Space Purchase Invoice", {"name": name, "space": space_slug}):
+			frappe.throw(_("Facture Achat {0} not found in this space.").format(name))
+		invoices.append(frappe.get_doc("Space Purchase Invoice", name))
+	invoices.sort(key=lambda d: (str(d.posting_date or ""), d.name))
+
+	dates = [str(d.posting_date) for d in invoices if d.posting_date]
+	posting_date = max(dates) if dates else nowdate()
+	if not period_label:
+		if dates:
+			min_d, max_d = min(dates), max(dates)
+			period_label = min_d[:7] if min_d[:7] == max_d[:7] else f"{min_d} - {max_d}"
+		else:
+			period_label = posting_date[:7]
+
+	exercices = {d.exercice for d in invoices if d.exercice}
+	resolved_ex = exercice or (next(iter(exercices)) if len(exercices) == 1 else None)
+	suppliers = {d.supplier for d in invoices if d.supplier}
+	common_supplier = next(iter(suppliers)) if len(suppliers) == 1 else None
+
+	lines = []
+	for inv in invoices:
+		net_ht = flt(inv.total_net_ht, 3) or flt(inv.total_brut_ht, 3) or flt(inv.net_total, 3)
+		tva = flt(inv.total_tva, 3) or flt(inv.total_taxes, 3)
+		ttc = flt(inv.total_ttc, 3) or flt(inv.grand_total, 3) or flt(net_ht + tva, 3)
+		tva_pct = round((tva / net_ht) * 100.0, 2) if net_ht else 0.0
+		lines.append({
+			"supplier_code": inv.supplier or "",
+			"supplier_name": inv.supplier_name_ocr or inv.supplier or "",
+			"operation": "Facture",
+			"reference": inv.reference_number or inv.mvt or inv.name,
+			"date": inv.posting_date,
+			"net_ht": net_ht,
+			"tva_pct": tva_pct,
+			"tva_deductible": tva,
+			"ttc": ttc,
+			"rs_eligible": 1 if abs(ttc) >= 1000.0 else 0,
+		})
+
+	doc = frappe.get_doc({
+		"doctype": "Space Releve Achat",
+		"space": space_slug,
+		"posting_date": posting_date,
+		"exercice": resolved_ex,
+		"period_label": period_label,
+		"supplier": common_supplier,
+		"status": "Draft",
+		"description": _("Generated from Facture Achat: {0}").format(", ".join(d.mvt or d.name for d in invoices)),
+		"lines": lines,
+	})
+	doc.insert()
+	return {
+		"name": doc.name,
+		"mvt": doc.mvt,
+		"row_count": doc.row_count,
+		"total_ttc": doc.total_ttc,
+	}

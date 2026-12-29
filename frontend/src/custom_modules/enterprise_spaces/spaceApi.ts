@@ -452,3 +452,27 @@ export function sendReleveAchatToErpnext(payload: { space_slug: string; names?: 
 export function syncSpaceFournisseurToErpnext(space_slug: string, name: string) {
   return call<Record<string, unknown>>(`${AC_BASE}.sync_space_fournisseur_to_erpnext`, { space_slug, name });
 }
+
+export function createReleveVenteFromInvoices(payload: {
+  space_slug: string;
+  invoice_names: string[];
+  period_label?: string;
+  exercice?: string | null;
+}) {
+  return call<{ name: string; mvt: string; row_count: number; total_ttc: number }>(
+    `${RV_BASE}.create_releve_vente_from_invoices`,
+    payload
+  );
+}
+
+export function createReleveAchatFromInvoices(payload: {
+  space_slug: string;
+  invoice_names: string[];
+  period_label?: string;
+  exercice?: string | null;
+}) {
+  return call<{ name: string; mvt: string; row_count: number; total_ttc: number }>(
+    `${AC_BASE}.create_releve_achat_from_invoices`,
+    payload
+  );
+}

@@ -13,6 +13,9 @@
           Send to ERPNext
           <span v-if="summary && summary.unsent_count" class="ml-1.5 rounded bg-surface-gray-3 px-1.5 py-0.5 text-[10px]">{{ summary.unsent_count }}</span>
         </Button>
+        <Button v-if="isFactureAchat && selectedNames.length" variant="outline" :loading="creatingReleve" @click="makeReleve">
+          Create Relevé ({{ selectedNames.length }})
+        </Button>
         <Button variant="solid" @click="$emit('create')">+ New {{ title }}</Button>
       </div>
     </div>
@@ -26,6 +29,9 @@
         <table class="w-full text-left text-sm">
           <thead class="border-b border-outline-gray-1 bg-surface-gray-1 text-xs font-medium text-ink-gray-5">
             <tr>
+              <th v-if="isFactureAchat" class="w-10 px-3 py-2.5" @click.stop>
+                <input type="checkbox" :checked="allSelected" @change="toggleAll" class="rounded border-outline-gray-3" />
+              </th>
               <th class="px-4 py-2.5">MVT</th>
               <th class="px-4 py-2.5">Date</th>
               <th class="px-4 py-2.5">{{ partyLabel }}</th>
@@ -37,6 +43,9 @@
           </thead>
           <tbody class="divide-y divide-outline-gray-1">
             <tr v-for="row in rows" :key="String(row.name)" class="cursor-pointer transition-colors hover:bg-surface-gray-1" @click="$emit('open', String(row.name))">
+              <td v-if="isFactureAchat" class="w-10 px-3 py-2.5" @click.stop>
+                <input type="checkbox" :checked="selectedNames.includes(String(row.name))" @change="toggleRow(String(row.name))" class="rounded border-outline-gray-3" />
+              </td>
               <td class="px-4 py-2.5 font-mono text-xs text-ink-gray-9">{{ row.mvt || row.name }}</td>
               <td class="px-4 py-2.5 text-ink-gray-7">{{ row.posting_date }}</td>
               <td class="px-4 py-2.5 text-ink-gray-8">{{ row[partyField] || '—' }}</td>
@@ -99,6 +108,7 @@ import { showToast } from 'src/utils/interactive';
 import { getHeaders } from 'src/web/api';
 import { computed, ref, watch } from 'vue';
 import {
+  createReleveAchatFromInvoices,
   getFactureAchatSendSummary,
   getReleveAchatSendSummary,
   getRsAchatSendSummary,
@@ -121,6 +131,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'create'): void;
   (e: 'open', name: string): void;
+  (e: 'open-releve-achat', name: string): void;
   (e: 'open-number-series'): void;
   (e: 'refresh-bootstrap'): void;
 }>();
@@ -150,6 +161,41 @@ const showSendPanel = ref(false);
 const summary = ref<RsSendSummary | null>(null);
 const sending = ref(false);
 const sendFeedback = ref('');
+const isFactureAchat = computed(() => props.doctype === 'Space Purchase Invoice');
+const selectedNames = ref<string[]>([]);
+const creatingReleve = ref(false);
+const allSelected = computed(
+  () => rows.value.length > 0 && rows.value.every((r) => selectedNames.value.includes(String(r.name)))
+);
+function toggleAll(e: Event) {
+  const checked = (e.target as HTMLInputElement).checked;
+  selectedNames.value = checked ? rows.value.map((r) => String(r.name)) : [];
+}
+function toggleRow(name: string) {
+  if (selectedNames.value.includes(name)) {
+    selectedNames.value = selectedNames.value.filter((n) => n !== name);
+  } else {
+    selectedNames.value = [...selectedNames.value, name];
+  }
+}
+async function makeReleve() {
+  if (!selectedNames.value.length) return;
+  creatingReleve.value = true;
+  try {
+    const res = await createReleveAchatFromInvoices({
+      space_slug: props.spaceSlug,
+      invoice_names: selectedNames.value,
+      exercice: props.activeExercice,
+    });
+    selectedNames.value = [];
+    showToast({ type: 'success', message: `Created Relevé Achat ${res.mvt || res.name} (${res.row_count} invoices).` });
+    emit('open-releve-achat', res.name);
+  } catch (err) {
+    showToast({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+  } finally {
+    creatingReleve.value = false;
+  }
+}
 
 const defaultSeries = computed(() =>
   props.bootstrap.number_series.find((s) => s.target_doctype === props.doctype && s.is_default) ??
@@ -247,6 +293,7 @@ async function handleImportFile(event: Event) {
 
 watch(() => [props.doctype, props.activeExercice], () => {
   showSendPanel.value = false;
+  selectedNames.value = [];
   void load();
 });
 

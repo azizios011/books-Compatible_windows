@@ -36,6 +36,14 @@
             {{ summary.unsent_count }}
           </span>
         </Button>
+        <Button
+          v-if="selectedNames.length"
+          variant="outline"
+          :loading="creatingReleve"
+          @click="makeReleve"
+        >
+          Create Relevé ({{ selectedNames.length }})
+        </Button>
         <Button variant="solid" @click="$emit('create')">+ New Sales Invoice</Button>
       </div>
     </div>
@@ -56,6 +64,9 @@
             class="border-b border-outline-gray-1 bg-surface-gray-1 text-xs font-medium text-ink-gray-5"
           >
             <tr>
+              <th class="w-10 px-3 py-2.5" @click.stop>
+                <input type="checkbox" :checked="allSelected" @change="toggleAll" class="rounded border-outline-gray-3" />
+              </th>
               <th class="px-4 py-2.5">MVT</th>
               <th class="px-4 py-2.5">Date</th>
               <th class="px-4 py-2.5">Client</th>
@@ -73,6 +84,14 @@
               class="cursor-pointer transition-colors hover:bg-surface-gray-1"
               @click="$emit('open', String(row.name))"
             >
+              <td class="w-10 px-3 py-2.5" @click.stop>
+                <input
+                  type="checkbox"
+                  :checked="selectedNames.includes(String(row.name))"
+                  @change="toggleRow(String(row.name))"
+                  class="rounded border-outline-gray-3"
+                />
+              </td>
               <td class="px-4 py-2.5 font-mono text-xs text-ink-gray-9">
                 {{ row.mvt || row.name }}
               </td>
@@ -201,6 +220,7 @@ import { showToast } from 'src/utils/interactive';
 import { getHeaders } from 'src/web/api';
 import { computed, ref, watch } from 'vue';
 import {
+  createReleveVenteFromInvoices,
   getFactureVenteSendSummary,
   listSpaceDocs,
   saveSpaceDoc,
@@ -218,6 +238,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'create'): void;
   (e: 'open', name: string): void;
+  (e: 'open-releve', name: string): void;
   (e: 'open-number-series'): void;
   (e: 'refresh-bootstrap'): void;
 }>();
@@ -232,6 +253,40 @@ const showSendPanel = ref(false);
 const summary = ref<RsSendSummary | null>(null);
 const sending = ref(false);
 const sendFeedback = ref('');
+const selectedNames = ref<string[]>([]);
+const creatingReleve = ref(false);
+const allSelected = computed(
+  () => rows.value.length > 0 && rows.value.every((r) => selectedNames.value.includes(String(r.name)))
+);
+function toggleAll(e: Event) {
+  const checked = (e.target as HTMLInputElement).checked;
+  selectedNames.value = checked ? rows.value.map((r) => String(r.name)) : [];
+}
+function toggleRow(name: string) {
+  if (selectedNames.value.includes(name)) {
+    selectedNames.value = selectedNames.value.filter((n) => n !== name);
+  } else {
+    selectedNames.value = [...selectedNames.value, name];
+  }
+}
+async function makeReleve() {
+  if (!selectedNames.value.length) return;
+  creatingReleve.value = true;
+  try {
+    const res = await createReleveVenteFromInvoices({
+      space_slug: props.spaceSlug,
+      invoice_names: selectedNames.value,
+      exercice: props.activeExercice,
+    });
+    selectedNames.value = [];
+    showToast({ type: 'success', message: `Created Relevé Vente ${res.mvt || res.name} (${res.row_count} invoices).` });
+    emit('open-releve', res.name);
+  } catch (err) {
+    showToast({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+  } finally {
+    creatingReleve.value = false;
+  }
+}
 
 const defaultSeries = computed(() =>
   props.bootstrap.number_series.find(
