@@ -62,7 +62,7 @@
             ERPNext.
           </p>
           <a
-            href="/app/entreprise/new-entreprise-1"
+            href="/app/entreprise-view/new"
             class="mt-3 inline-block rounded border border-outline-gray-2 px-3 py-1 text-xs font-medium text-ink-gray-8 hover:bg-surface-gray-2"
           >
             + Create Entreprise in ERPNext
